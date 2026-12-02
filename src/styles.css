@@ -1610,6 +1610,10 @@ img.avatar-token {
   inset: 0;
   width: 100%;
   height: 100%;
+  /* Every layer rounds its own corners too. Chrome on Android draws videos and animated
+     layers on their own and does not always clip them to the card's rounded edge while a
+     row scrolls, which left square corners and light edges showing. */
+  border-radius: inherit;
 }
 
 .project-poster {
@@ -1677,6 +1681,7 @@ img.avatar-token {
   z-index: 2;
   inset: auto 0 0;
   height: 45%;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
   background: linear-gradient(
     180deg,
     var(--color-transparent),
@@ -1720,6 +1725,20 @@ img.avatar-token {
 .project-button:focus-visible .project-poster {
   filter: grayscale(0.12) contrast(1.04) saturate(1.08);
   transform: scale(1.06);
+}
+
+/* Touch screens: a tap leaves :hover stuck on the card, which shrank it and grew the poster
+   6% under the video, so the grey poster stuck out around the video's edges. Keep the card
+   as it is there. */
+@media (hover: none) {
+  .project-button:hover .project-media {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .project-button:hover .project-poster {
+    transform: none;
+  }
 }
 
 .project-button:hover video,
@@ -1925,6 +1944,39 @@ img.avatar-token {
 
   .project-card--aspect-portrait {
     width: calc(var(--strip-height) * var(--media-ratio, 0.5625));
+  }
+
+  /* Whole-pixel card sizes, so the video and the poster under it line up exactly and no
+     hairline of the poster or the card background shows at an edge while the row scrolls.
+     The media takes the row height directly and the picture covers it, which trims at
+     most half a pixel. */
+  @supports (width: round(1.5px, 1px)) {
+    .masonry-grid {
+      --strip-height: round(down, min(calc((100vw - 3.25rem) * 9 / 16), 13.5rem), 1px);
+    }
+
+    .project-card--aspect-wide {
+      width: round(calc(var(--strip-height) * 16 / 9), 1px);
+    }
+
+    .project-card--aspect-portrait {
+      width: round(calc(var(--strip-height) * var(--media-ratio, 0.5625)), 1px);
+    }
+
+    .masonry-grid .project-media {
+      height: var(--strip-height);
+      aspect-ratio: auto;
+    }
+
+    .masonry-grid .project-poster,
+    .masonry-grid .project-media video {
+      object-fit: cover;
+    }
+  }
+
+  /* No 1% overscale under the video on phones: the poster stays exactly inside the card. */
+  .project-poster {
+    transform: none;
   }
 
   .project-caption {
@@ -2807,6 +2859,7 @@ img.avatar-token {
   position: absolute;
   z-index: 1;
   inset: 0;
+  border-radius: inherit;
   background: linear-gradient(
     100deg,
     transparent 30%,
