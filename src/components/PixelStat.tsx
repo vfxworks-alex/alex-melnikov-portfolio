@@ -159,10 +159,9 @@ export function PixelStat({ value }: { value: string }) {
         p.y += p.vy;
       }
 
-      // Sparks peel off the figure once it has formed; more while the pointer is on it.
-      if (elapsed > 900 && pixels.length) {
-        const rate = pointer ? 14 : 3.2;
-        if (Math.random() < rate * dt) {
+      // Sparks only peel off while the pointer is on the figure; at rest it stays still.
+      if (elapsed > 900 && pixels.length && pointer) {
+        if (Math.random() < 14 * dt) {
           const from = pixels[Math.floor(Math.random() * pixels.length)];
           const angle = -Math.PI / 2 + (Math.random() - 0.2) * 1.6;
           const speed = 18 + Math.random() * 42;
@@ -187,13 +186,20 @@ export function PixelStat({ value }: { value: string }) {
       }
 
       draw(false);
-      frame = visible ? requestAnimationFrame(tick) : 0;
+      // Keep going while the pixels are still settling, sparks are alive or the pointer is
+      // on the figure; otherwise stop until the next hover or scroll-in.
+      const moving = pixels.some((p) => Math.abs(p.x - p.hx) > 0.05 || Math.abs(p.y - p.hy) > 0.05);
+      frame = visible && (moving || sparks.length || pointer || elapsed < 1000) ? requestAnimationFrame(tick) : 0;
     };
 
     const cell = canvas.closest("div") ?? canvas;
     const onMove = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+      if (visible && !frame) {
+        last = 0;
+        frame = requestAnimationFrame(tick);
+      }
     };
     const onLeave = () => {
       pointer = null;
