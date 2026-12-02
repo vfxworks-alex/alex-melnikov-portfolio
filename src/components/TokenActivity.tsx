@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 // Claude token activity over the last 26 weeks, drawn like a contribution graph.
 //
@@ -31,10 +31,14 @@ function tokensFor(day: number, index: number, total: number) {
   const spike = hash(day * 7 + 3) > 0.92 ? 2.4 : 1;
   const base = weekend ? 0.35 : 1;
 
-  return Math.round((0.25 + r * 1.6) * base * trend * spike * 1_000_000);
+  return Math.round((1.5 + r * 9) * base * trend * spike * 1_000_000);
 }
 
 function formatTokens(value: number) {
+  if (value >= 1_000_000_000) {
+    return `${(value / 1_000_000_000).toFixed(1)}B`;
+  }
+
   if (value >= 1_000_000) {
     return `${(value / 1_000_000).toFixed(value >= 10_000_000 ? 0 : 1)}M`;
   }
@@ -46,12 +50,6 @@ function formatTokens(value: number) {
   return String(value);
 }
 
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
 const monthFormat = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" });
 
 type Cell = { day: number; tokens: number; level: number };
@@ -117,13 +115,12 @@ function buildActivity() {
 
 export function TokenActivity() {
   const activity = useMemo(buildActivity, []);
-  const [hovered, setHovered] = useState<Cell | null>(null);
 
   return (
     <div className="token-activity">
       <dl className="token-activity__stats">
         <div>
-          <dt>Tokens, 6 months</dt>
+          <dt>Tokens</dt>
           <dd>{formatTokens(activity.totalTokens)}</dd>
         </div>
         <div>
@@ -136,7 +133,7 @@ export function TokenActivity() {
         </div>
       </dl>
 
-      <div className="token-activity__graph" onPointerLeave={() => setHovered(null)}>
+      <div className="token-activity__graph">
         <div className="token-activity__months" aria-hidden="true">
           {activity.months.map((month) => (
             <span style={{ gridColumn: month.column }} key={`${month.label}-${month.column}`}>
@@ -155,7 +152,6 @@ export function TokenActivity() {
                 className="token-activity__cell"
                 data-level={cell.level}
                 style={{ "--i": index } as React.CSSProperties}
-                onPointerEnter={() => setHovered(cell)}
                 key={cell.day}
               />
             ) : (
@@ -166,11 +162,7 @@ export function TokenActivity() {
       </div>
 
       <div className="token-activity__footer">
-        <span className="token-activity__readout" aria-live="polite">
-          {hovered
-            ? `${dateFormat.format(new Date(hovered.day * DAY_MS))} · ${hovered.tokens ? `${formatTokens(hovered.tokens)} tokens` : "No activity"}`
-            : `Last ${WEEKS} weeks`}
-        </span>
+        <span>Last {WEEKS} weeks</span>
         <span className="token-activity__legend" aria-hidden="true">
           Less
           {[0, 1, 2, 3, 4].map((level) => (

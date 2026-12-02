@@ -62,15 +62,12 @@
   --spacing-identity-about-extra: 0.5rem;
   --spacing-services-title-content: 2.5rem;
   --spacing-services-section-top: 6rem;
-  --spacing-service-icon-gap: 1rem;
+  --spacing-service-icon-gap: 0.875rem;
   --spacing-service-entry-gap: 3rem;
   --spacing-stack-title-copy: 0.75rem;
   --spacing-stack-copy-cards: 1.875rem;
-  --spacing-intro-cta-gap: 1.5rem;
   --spacing-primary-action-inline: 1.75rem;
   --spacing-client-logo-gap: 1.25rem;
-  --spacing-stats-section-before: 6.25rem;
-  --spacing-stats-top: 1.5rem;
   --spacing-stats-logo-top: 1.75rem;
   --spacing-stats-divider: 2rem;
   --spacing-timeline-entry-gap: 3rem;
@@ -84,7 +81,7 @@
   /* Sizing */
   --size-site-max: 100rem;
   --size-sidebar-content-max: 30rem;
-  --size-service-icon: 2.625rem;
+  --size-service-icon: 1.75rem;
   --size-client-logo: 2.5rem;
   --size-overlay-thumbnail: clamp(2.75rem, 3.25vw, 3.25rem);
   --border-action-shine: 0.125rem;
@@ -111,7 +108,6 @@
   --color-foreground: #111111;
   --color-foreground-muted: #77736c;
   --color-surface-subtle: #f3f3f3;
-  --color-surface-hover: #ebebea;
   --color-border: rgba(17, 17, 17, 0.12);
   --color-border-strong: rgba(17, 17, 17, 0.22);
   --color-accent: #ca3f2f;

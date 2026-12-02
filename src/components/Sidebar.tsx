@@ -14,6 +14,7 @@ import {
   testimonials,
 } from "../data/profile";
 import { ContactIcon } from "./ContactIcon";
+import { ScrambleText } from "./ScrambleText";
 import { ServiceIcon } from "./ServiceIcon";
 import { TokenActivity } from "./TokenActivity";
 import { useReveal } from "./useReveal";
@@ -76,8 +77,8 @@ function LogoMarquee() {
   );
 }
 
-// The email row copies the address; the button above opens the mail app.
-function CopyEmailRow() {
+// Icon button that copies the address; the button beside it opens the mail app.
+function CopyEmailButton() {
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
@@ -96,26 +97,13 @@ function CopyEmailRow() {
 
   return (
     <button
-      className={`contact-row${copied ? " is-copied" : ""}`}
+      className={`contact-icon${copied ? " is-copied" : ""}`}
       type="button"
       onClick={copy}
-      aria-label={`Copy email address ${email}`}
-      title="Copy email address"
-      style={order(0)}
+      aria-label={copied ? "Email address copied" : `Copy email address ${email}`}
+      data-tip={copied ? "Copied" : "Copy email"}
     >
-      <span className="contact-row__icon">
-        <ContactIcon name="email" />
-      </span>
-      <span className="contact-row__text">
-        <span className="contact-row__label" aria-live="polite">
-          {copied ? "Copied" : "Email"}
-        </span>
-        <span className="contact-row__value">
-          {email.split("@")[0]}@<wbr />
-          {email.split("@")[1]}
-        </span>
-      </span>
-      <ContactIcon name={copied ? "check" : "copy"} className="contact-row__action" />
+      <ContactIcon name={copied ? "check" : "email"} />
     </button>
   );
 }
@@ -133,8 +121,12 @@ function Overview() {
             height="400"
           />
           <div>
-            <h1>{profile.name}</h1>
-            <p className="identity-role">{profile.role}</p>
+            <h1>
+              <ScrambleText text={profile.name} delay={350} />
+            </h1>
+            <p className="identity-role">
+              <ScrambleText text={profile.role} delay={700} charMs={26} />
+            </p>
           </div>
         </div>
 
@@ -149,20 +141,23 @@ function Overview() {
 
           <div className="status-line">
             <span className="status-dot" aria-hidden="true" />
-            {profile.availability}
+            <span className="status-line__text">
+              <span>{profile.availability}</span>
+              <span>{profile.timezone}</span>
+            </span>
           </div>
+        </div>
 
-          <div className="stats-panel">
-            <dl className="stats-list">
-              {profile.stats.map((stat) => (
-                <div key={stat.label}>
-                  <dt>{stat.value}</dt>
-                  <dd>{stat.label}</dd>
-                </div>
-              ))}
-            </dl>
-            <LogoMarquee />
-          </div>
+        <div className="stats-panel" data-reveal style={order(3)}>
+          <dl className="stats-list">
+            {profile.stats.map((stat) => (
+              <div key={stat.label}>
+                <dt>{stat.value}</dt>
+                <dd>{stat.label}</dd>
+              </div>
+            ))}
+          </dl>
+          <LogoMarquee />
         </div>
       </section>
 
@@ -263,28 +258,22 @@ function Overview() {
             <ContactIcon name="email" className="primary-action__icon" />
             Connect via email
           </a>
-        </div>
-        <div className="contact-list" data-reveal="list">
-          <CopyEmailRow />
-          {contacts.map((contact, index) => (
-            <a
-              className="contact-row"
-              href={contact.href}
-              key={contact.label}
-              target="_blank"
-              rel="noreferrer"
-              style={order(index + 1)}
-            >
-              <span className="contact-row__icon">
+          <div className="contact-icons">
+            <CopyEmailButton />
+            {contacts.map((contact) => (
+              <a
+                className="contact-icon"
+                href={contact.href}
+                key={contact.label}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${contact.label}: ${contact.value}`}
+                data-tip={contact.value}
+              >
                 <ContactIcon name={contact.icon} />
-              </span>
-              <span className="contact-row__text">
-                <span className="contact-row__label">{contact.label}</span>
-                <span className="contact-row__value">{contact.value}</span>
-              </span>
-              <ContactIcon name="arrow" className="contact-row__action" />
-            </a>
-          ))}
+              </a>
+            ))}
+          </div>
         </div>
       </Section>
     </>

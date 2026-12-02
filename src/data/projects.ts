@@ -85,7 +85,7 @@ function scene(
     category,
     size: "full",
     videoAspect: "wide",
-    poster: `/media/posters/projects/video-frames/${id}.jpg`,
+    poster: `/media/posters/projects/video-frames/${id}.webp`,
     previewVideo: `/media/videos/${id}.mp4#t=${posterTime}`,
     fullVideo: fullVideo ?? filmVideo,
   };
@@ -121,7 +121,7 @@ const baseProjects: Project[] = [
     credit:
       "My contribution was created in collaboration with other members of the Pixel Point studio team. All rights to the video production and design belong to Pixel Point",
     size: "wide",
-    poster: "/media/posters/projects/final-render.jpg",
+    poster: "/media/posters/projects/final-render.webp",
     previewVideo: "/media/videos/final-render-preview.mp4",
     fullVideo: "/media/videos/final-render-full.mp4",
     videoAspect: "wide",
@@ -137,7 +137,7 @@ const baseProjects: Project[] = [
     credit:
       "My contribution was created in collaboration with the Scale team. All rights to the video production and design belong to Scale",
     size: "wide",
-    poster: "/media/posters/projects/comp-4.jpg",
+    poster: "/media/posters/projects/comp-4.webp",
     previewVideo: "/media/videos/comp-4-preview.mp4",
     fullVideo: "/media/videos/comp-4-full.mp4",
     videoAspect: "wide",
@@ -151,7 +151,7 @@ const baseProjects: Project[] = [
     description:
       "A compact launch loop built around product scale, soft reflections, and a calm camera move that makes the object feel tangible",
     size: "wide",
-    poster: "/media/posters/projects/video-frames/smart-speaker.jpg",
+    poster: "/media/posters/projects/video-frames/smart-speaker.webp",
     previewVideo: "/media/videos/smart-speaker.mp4",
     fullVideo: "/media/videos/smart-speaker-full.mp4",
     videoAspect: "wide",
@@ -165,7 +165,7 @@ const baseProjects: Project[] = [
     description:
       "A hardware-focused loop with macro surfaces, key travel, and rhythmic timing designed for an immediate visual impact",
     size: "tall",
-    poster: "/media/posters/projects/video-frames/keyboard.jpg",
+    poster: "/media/posters/projects/video-frames/keyboard.webp",
     previewVideo: "/media/videos/keyboard.mp4",
     fullVideo: "/media/videos/keyboard-full.mp4",
     videoAspect: "portrait",
@@ -179,7 +179,7 @@ const baseProjects: Project[] = [
     description:
       "A clean product sequence focused on lens geometry, material contrast, and restrained motion for a premium hardware read",
     size: "standard",
-    poster: "/media/posters/projects/video-frames/camera.jpg",
+    poster: "/media/posters/projects/video-frames/camera.webp",
     previewVideo: "/media/videos/camera.mp4",
     fullVideo: "/media/videos/camera-full.mp4",
     videoAspect: "square",
@@ -193,7 +193,7 @@ const baseProjects: Project[] = [
     description:
       "A short tactile study that sells click, pressure, and surface detail through timing rather than noise",
     size: "standard",
-    poster: "/media/posters/projects/video-frames/button.jpg",
+    poster: "/media/posters/projects/video-frames/button.webp",
     previewVideo: "/media/videos/button.mp4",
     fullVideo: "/media/videos/button-full.mp4",
     videoAspect: "square",
@@ -207,7 +207,7 @@ const baseProjects: Project[] = [
     description:
       "A compact brand animation package with bold timing, simple staging, and enough contrast to survive small placements",
     size: "tall",
-    poster: "/media/posters/projects/video-frames/stash.jpg",
+    poster: "/media/posters/projects/video-frames/stash.webp",
     previewVideo: "/media/videos/stash.mp4",
     fullVideo: "/media/videos/stash-full.mp4",
     videoAspect: "portrait",
@@ -221,7 +221,7 @@ const baseProjects: Project[] = [
     description:
       "A clean circular motion experiment with loopable timing and simple high-contrast composition",
     size: "tall",
-    poster: "/media/posters/projects/video-frames/ae-circle.jpg",
+    poster: "/media/posters/projects/video-frames/ae-circle.webp",
     previewVideo: "/media/videos/ae-circle.mp4",
     fullVideo: "/media/videos/ae-circle-full.mp4",
     videoAspect: "portrait",
@@ -235,7 +235,7 @@ const baseProjects: Project[] = [
     description:
       "A visual direction pass using blue light, graphic movement, and a simple loop structure for social and web placement",
     size: "standard",
-    poster: "/media/posters/projects/video-frames/blue.jpg",
+    poster: "/media/posters/projects/video-frames/blue.webp",
     previewVideo: "/media/videos/blue.mp4",
     fullVideo: "/media/videos/blue-full.mp4",
     videoAspect: "square",
@@ -250,7 +250,7 @@ const baseProjects: Project[] = [
     description:
       "A graphic motion study built around fast cuts, hard edges, and a controlled visual rhythm",
     size: "standard",
-    poster: "/media/posters/projects/video-frames/zjglka.jpg",
+    poster: "/media/posters/projects/video-frames/zjglka.webp",
     previewVideo: "/media/videos/zjglka.mp4",
     fullVideo: "/media/videos/zjglka-full.mp4",
     videoAspect: "square",
@@ -265,7 +265,7 @@ const baseProjects: Project[] = [
     description:
       "A short identity sequence shaped for fast recognition, sharp transitions, and repeat viewing",
     size: "tall",
-    poster: "/media/posters/projects/video-frames/fs.jpg",
+    poster: "/media/posters/projects/video-frames/fs.webp",
     previewVideo: "/media/videos/fs.mp4",
     fullVideo: "/media/videos/fs-full.mp4",
     videoAspect: "portrait",
@@ -279,7 +279,7 @@ const baseProjects: Project[] = [
     description:
       "A vertical motion piece built around fast visual progression, bold composition, and a tightly controlled edit",
     size: "tall",
-    poster: "/media/posters/projects/fff.jpg",
+    poster: "/media/posters/projects/fff.webp",
     previewVideo: "/media/videos/fff-preview.mp4",
     fullVideo: "/media/videos/fff-full.mp4",
     videoAspect: "portrait",
@@ -294,7 +294,7 @@ const baseProjects: Project[] = [
     description:
       "A modular interface-motion study that brings a complete widget system together through precise rhythm and transitions",
     size: "standard",
-    poster: "/media/posters/projects/all-widgets.jpg",
+    poster: "/media/posters/projects/all-widgets.webp",
     previewVideo: "/media/videos/all-widgets-preview.mp4",
     fullVideo: "/media/videos/all-widgets-full.mp4",
     videoAspect: "square",

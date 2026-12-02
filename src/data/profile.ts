@@ -3,7 +3,8 @@ import type { ServiceIconName } from "../components/ServiceIcon";
 export const profile = {
   name: "Alex Melnikov",
   role: "Motion Designer & 3D Artist",
-  availability: "Available · Bangkok time (UTC+7)",
+  availability: "Available for projects",
+  timezone: "Bangkok time, UTC+7",
   email: "vfxworks.alex@gmail.com",
   phone: "+1 929 555 0184",
   location: "Bangkok / Remote · UTC+7",
