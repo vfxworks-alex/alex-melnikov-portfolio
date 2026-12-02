@@ -20,13 +20,13 @@ export const profile = {
 };
 
 export const clients = [
-  { name: "Ojingo", logo: "/media/logos/clients/ojingo.png" },
+  { name: "Ojingo", logo: "/media/logos/clients/ojingo.png", invertOnDark: true },
   { name: "MTS", logo: "/media/logos/clients/mts.png" },
   { name: "VK", logo: "/media/logos/clients/vk.png" },
   { name: "Sber", logo: "/media/logos/clients/sber.png" },
-  { name: "Endy", logo: "/media/logos/clients/endy.png" },
+  { name: "Endy", logo: "/media/logos/clients/endy.png", invertOnDark: true },
   { name: "Wellspin", logo: "/media/logos/clients/wellspin.png" },
-  { name: "Pixel Point", logo: "/media/logos/clients/pixel-point.png" },
+  { name: "Pixel Point", logo: "/media/logos/clients/pixel-point.png", invertOnDark: true },
   { name: "Wonder Family", logo: "/media/logos/clients/wonder-family.png" },
   { name: "Scale", logo: "/media/logos/clients/scale.png" },
   { name: "Moonsight", logo: "/media/logos/clients/moonsight.png" },

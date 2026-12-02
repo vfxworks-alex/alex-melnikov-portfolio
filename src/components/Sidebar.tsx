@@ -16,6 +16,7 @@ import {
 import { ContactIcon } from "./ContactIcon";
 import { ScrambleText } from "./ScrambleText";
 import { ServiceIcon } from "./ServiceIcon";
+import { ThemeToggle } from "./ThemeToggle";
 import { TokenActivity } from "./TokenActivity";
 import { useLiveRegions } from "./useLiveRegions";
 import { useReveal } from "./useReveal";
@@ -62,6 +63,7 @@ function LogoMarquee() {
               {clients.map((client) => (
                 <img
                   className="client-logo"
+                  data-invert={"invertOnDark" in client ? true : undefined}
                   src={client.logo}
                   alt={isDuplicate ? "" : client.name}
                   width="264"
@@ -129,6 +131,7 @@ function Overview() {
               <ScrambleText text={profile.role} delay={700} charMs={26} />
             </p>
           </div>
+          <ThemeToggle />
         </div>
 
         <div className="intro-about" data-reveal style={order(1)}>
@@ -214,7 +217,6 @@ function Overview() {
         <div className="testimonial-list" data-reveal="list">
           {testimonials.map((testimonial, index) => (
             <figure key={testimonial.name} style={order(index)}>
-              <blockquote>“{testimonial.quote}”</blockquote>
               <figcaption>
                 {testimonial.avatar.startsWith("/") ? (
                   <img
@@ -236,6 +238,7 @@ function Overview() {
                   <span>{testimonial.role}</span>
                 </span>
               </figcaption>
+              <blockquote>“{testimonial.quote}”</blockquote>
             </figure>
           ))}
         </div>

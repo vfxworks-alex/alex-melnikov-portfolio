@@ -71,7 +71,6 @@
   --spacing-stats-logo-top: 1.75rem;
   --spacing-stats-divider: 2rem;
   --spacing-timeline-entry-gap: 3rem;
-  --spacing-testimonial-entry-gap: 3rem;
   --spacing-page-edge: 1.25rem;
   --spacing-work-grid: clamp(0.6rem, 0.9vw, 1rem);
 
@@ -83,8 +82,11 @@
   --border-action-shine: 0.125rem;
 
   /* Radius */
+  /* One rounding family: large surfaces (work, player, cards, chips) share --radius-card;
+     small things inside or beside them use --radius-thumbnail. */
   --radius-full: 999px;
-  --radius-thumbnail: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-thumbnail: 0.875rem;
 
   /* Opacity */
 
@@ -131,4 +133,43 @@
   --color-media-overlay: rgba(0, 0, 0, 0.62);
   --color-media-shadow: rgba(0, 0, 0, 0.45);
   --color-card-shadow: rgba(17, 17, 17, 0.12);
+  --color-heat-empty: rgba(17, 17, 17, 0.06);
+}
+
+/* Dark theme: chosen with the toggle (data-theme="dark"), or by the system when the
+   visitor has not chosen. The same tokens flip, so every component follows. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-background: #0e0e0e;
+  --color-foreground: #f1f0ed;
+  --color-foreground-muted: #9b968e;
+  --color-surface-subtle: #1a1a1a;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-border-strong: rgba(255, 255, 255, 0.2);
+  --color-accent: #e0543f;
+  --color-action-shine-soft: rgba(224, 84, 63, 0.72);
+  --color-logo-muted: rgba(255, 255, 255, 0.52);
+  --color-avatar-foreground: rgba(255, 255, 255, 0.7);
+  --color-heat-empty: rgba(255, 255, 255, 0.08);
+  --color-card-shadow: rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --color-background: #0e0e0e;
+    --color-foreground: #f1f0ed;
+    --color-foreground-muted: #9b968e;
+    --color-surface-subtle: #1a1a1a;
+    --color-border: rgba(255, 255, 255, 0.1);
+    --color-border-strong: rgba(255, 255, 255, 0.2);
+    --color-accent: #e0543f;
+    --color-action-shine-soft: rgba(224, 84, 63, 0.72);
+    --color-logo-muted: rgba(255, 255, 255, 0.52);
+    --color-avatar-foreground: rgba(255, 255, 255, 0.7);
+    --color-heat-empty: rgba(255, 255, 255, 0.08);
+    --color-card-shadow: rgba(0, 0, 0, 0.5);
+  }
 }
