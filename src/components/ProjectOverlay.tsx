@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { thumbFor, type Project } from "../data/projects";
+import { PixelBorder } from "./PixelBorder";
 import { ProjectRail } from "./ProjectRail";
 import { ScrambleText } from "./ScrambleText";
 
@@ -82,6 +83,7 @@ function NavButton({
         <img src={thumbFor(project)} alt="" width="160" height="100" decoding="async" />
         <span>{project.title}</span>
       </span>
+      <PixelBorder />
     </button>
   );
 }
@@ -181,6 +183,7 @@ export function ProjectOverlay({
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 5 19 19M19 5 5 19" />
           </svg>
+          <PixelBorder />
         </button>
       </header>
 

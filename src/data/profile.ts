@@ -84,24 +84,36 @@ export const claudeTool = {
 export const stackDescription =
   "After Effects and Cinema 4D are my core tools. Midjourney and Kling cover AI image and video, and Claude helps me code experiments";
 
-export const experience = [
+export const experience: {
+  company: string;
+  role: string;
+  years: string;
+  description: string;
+  logo?: string;
+  invertOnDark?: boolean;
+  current?: boolean;
+}[] = [
   {
     company: "Pixel Point",
     role: "3D Artist & Motion Designer",
     years: "2025–Present",
-    description: "Creating 3D and motion work for product, brand, and digital experiences",
+    logo: "/media/logos/clients/pixel-point.svg",
+    invertOnDark: true,
+    current: true,
+    description: "I make 3D and motion work with the studio team, including the Flux 2 product explainer",
   },
   {
     company: "MTS Digital",
     role: "Motion Designer",
     years: "2023–2025",
-    description: "Designed and animated visual content for digital products and communications",
+    logo: "/media/logos/clients/mts.png",
+    description: "I designed and animated visuals for MTS digital products and company communications",
   },
   {
-    company: "Self-contractor",
+    company: "Freelance",
     role: "Motion Designer & 3D Artist",
     years: "Before 2023",
-    description: "Delivered motion design and 3D projects for independent clients and studios",
+    description: "I worked directly with clients and with studios on motion and 3D projects",
   },
 ];
 

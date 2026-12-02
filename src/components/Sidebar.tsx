@@ -15,6 +15,7 @@ import {
 } from "../data/profile";
 import { ContactIcon } from "./ContactIcon";
 import { PixelBorder } from "./PixelBorder";
+import { isPixelIcon, PixelIcon } from "./PixelIcon";
 import { PixelStat } from "./PixelStat";
 import { ScrambleText } from "./ScrambleText";
 import { ServiceIcon } from "./ServiceIcon";
@@ -43,6 +44,7 @@ function Section({ title, children }: SectionProps) {
       aria-labelledby={titleId}
     >
       <h2 id={titleId} data-reveal="title">
+        {isPixelIcon(sectionSlug) ? <PixelIcon name={sectionSlug} /> : null}
         <span>{title}</span>
       </h2>
       {children}
@@ -297,16 +299,35 @@ function Overview() {
       </Section>
 
       <Section title="Experience">
-        <div className="timeline-list" data-reveal="list">
+        <ol className="timeline-list" data-reveal="list">
           {experience.map((item, index) => (
-            <article key={`${item.company}-${item.years}`} style={order(index)}>
-              <span>{item.years}</span>
-              <h3>{item.company}</h3>
-              <p className="role-line">{item.role}</p>
-              <p>{item.description}</p>
-            </article>
+            <li key={`${item.company}-${item.years}`} style={order(index)}>
+              <span className="timeline-years">
+                <span className={`timeline-pixel${item.current ? " is-current" : ""}`} aria-hidden="true" />
+                {item.years}
+              </span>
+              <div className="timeline-body">
+                <h3>
+                  {item.logo ? (
+                    <img
+                      className="timeline-logo"
+                      src={item.logo}
+                      alt=""
+                      width="20"
+                      height="20"
+                      loading="lazy"
+                      decoding="async"
+                      data-invert={item.invertOnDark ? true : undefined}
+                    />
+                  ) : null}
+                  {item.company}
+                </h3>
+                <p className="role-line">{item.role}</p>
+                <p>{item.description}</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </Section>
 
       <Section title="Testimonials">
