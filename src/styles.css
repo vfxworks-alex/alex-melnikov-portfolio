@@ -331,7 +331,7 @@ h3 {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border: 1px solid var(--color-foreground);
+  border: 0;
   border-radius: 999px;
   padding: 0 var(--spacing-primary-action-inline);
   background: var(--color-foreground);
@@ -1335,10 +1335,10 @@ img.avatar-token {
   width: 3.125rem;
   height: 3.125rem;
   place-items: center;
-  border: 1px solid var(--color-border-strong);
+  border: 0;
   border-radius: var(--radius-full);
   padding: 0;
-  background: var(--color-background);
+  background: var(--color-surface-subtle);
   color: var(--color-foreground);
   cursor: pointer;
   transition:
@@ -1373,10 +1373,6 @@ img.avatar-token {
   white-space: nowrap;
 }
 
-.contact-icon:hover {
-  border-color: var(--color-foreground);
-}
-
 .contact-icon:hover::after,
 .contact-icon:focus-visible::after,
 .contact-icon.is-copied::after {
@@ -1385,7 +1381,6 @@ img.avatar-token {
 }
 
 .contact-icon.is-copied {
-  border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-background);
 }
@@ -1455,10 +1450,10 @@ img.avatar-token {
   align-items: center;
   justify-content: center;
   gap: var(--spacing-button-icon-gap);
-  border: 1px solid var(--color-border-strong);
+  border: 0;
   border-radius: 999px;
   padding: 0 0.7rem;
-  background: var(--color-background);
+  background: var(--color-surface-subtle);
   color: var(--color-foreground);
   font-size: var(--text-caption);
   font-weight: var(--font-weight-medium);
@@ -1479,7 +1474,6 @@ img.avatar-token {
 }
 
 .sidebar-footer button:hover {
-  border-color: var(--color-foreground);
   transform: translateY(-2px);
 }
 
@@ -2195,10 +2189,10 @@ img.avatar-token {
   height: 2.75rem;
   flex: none;
   place-items: center;
-  border: 1px solid var(--color-border-strong);
+  border: 0;
   border-radius: var(--radius-full);
   padding: 0;
-  background: var(--color-background);
+  background: var(--color-surface-subtle);
   color: var(--color-foreground);
   cursor: pointer;
   transition:
@@ -2296,11 +2290,6 @@ img.avatar-token {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .project-overlay__close:hover,
-  .project-overlay__nav:hover {
-    border-color: var(--color-foreground);
-  }
-
   .project-overlay__close:hover svg {
     transform: rotate(90deg);
   }
@@ -2638,10 +2627,10 @@ img.avatar-token {
   height: 2.5rem;
   flex: none;
   place-items: center;
-  border: 1px solid var(--color-border-strong);
+  border: 0;
   border-radius: var(--radius-full);
   padding: 0;
-  background: var(--color-background);
+  background: var(--color-surface-subtle);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
   color: var(--color-foreground);
   cursor: pointer;
@@ -2694,7 +2683,7 @@ img.avatar-token {
 
 @media (hover: hover) and (pointer: fine) {
   .theme-toggle:hover {
-    border-color: var(--color-foreground);
+    transform: translateY(-1px);
   }
 }
 
