@@ -82,7 +82,7 @@ export const claudeTool = {
 };
 
 export const stackDescription =
-  "After Effects and Cinema 4D are at the core of my work. I also use Midjourney and Kling for AI-powered image and video generation, with Claude for AI-assisted coding as an additional tool for creative experiments";
+  "After Effects and Cinema 4D are my core tools. Midjourney and Kling cover AI image and video, and Claude helps me code experiments";
 
 export const experience = [
   {
@@ -144,4 +144,4 @@ export const contacts = [
 ] as const;
 
 export const contactIntro =
-  "I’ll gladly work on your project as well! Contact me at vfxworks.alex@gmail.com for project inquiries";
+  "Have a project in mind? Email me, or find me on X and Telegram";

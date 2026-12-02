@@ -319,8 +319,7 @@ h3 {
     transform 240ms ease;
 }
 
-.primary-action::before,
-.contact-icon::before {
+.primary-action::before {
   position: absolute;
   z-index: 1;
   inset: calc(-1 * var(--border-action-shine));
@@ -356,8 +355,7 @@ h3 {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .primary-action:hover::before,
-  .contact-icon:hover::before {
+  .primary-action:hover::before {
     animation: action-border-shine-hover var(--motion-duration-action-shine-hover) linear both;
   }
 }
@@ -1095,11 +1093,18 @@ img.avatar-token {
   margin-bottom: 1.25rem;
 }
 
+/* Reach out: the email button and the three contact icons sit on one line, the button
+   taking the free width. Below 22rem the icons drop under it. */
 .reachout-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.75rem;
-  margin-bottom: 1.25rem;
+}
+
+.reachout-actions .primary-action {
+  flex: 1 1 10rem;
+  justify-content: center;
 }
 
 .primary-action__icon {
@@ -1726,8 +1731,7 @@ img.avatar-token {
     scroll-behavior: auto;
   }
 
-  .primary-action::before,
-  .contact-icon::before {
+  .primary-action::before {
     animation: none !important;
     opacity: 0;
   }
@@ -2166,29 +2170,31 @@ img.avatar-token {
 
 /* Player. The frame takes its size from the project's format before anything loads, so
    switching never reflows the page. Poster and video fill it. */
+/* The whole frame always fits the window: its width is capped by the space left under the
+   bar, so a wide film never runs below the fold on a short screen. */
 .project-still {
+  --fit-height: calc(100dvh - var(--bar-height) - 3.5rem);
+
   position: relative;
   overflow: hidden;
+  margin-inline: auto;
   border-radius: var(--radius-card);
   background: var(--color-media-background);
   view-transition-name: project-hero;
 }
 
 .project-still--wide-video {
-  width: 100%;
+  width: min(100%, var(--fit-height) * 16 / 9);
   aspect-ratio: 16 / 9;
 }
 
 .project-still--square-video {
-  width: min(100%, 48rem);
-  margin-inline: auto;
+  width: min(100%, 48rem, var(--fit-height));
   aspect-ratio: 1;
 }
 
 .project-still--portrait-video {
-  height: min(calc(100dvh - var(--bar-height) - 3.5rem), 60rem);
-  max-width: 100%;
-  margin-inline: auto;
+  width: min(100%, min(var(--fit-height), 60rem) * 9 / 16);
   aspect-ratio: 9 / 16;
 }
 
@@ -2429,8 +2435,8 @@ img.avatar-token {
     display: none;
   }
 
-  .project-still--portrait-video {
-    height: min(calc(100dvh - var(--bar-height) - 6rem), 40rem);
+  .project-still {
+    --fit-height: calc(100dvh - var(--bar-height) - 6rem);
   }
 
   .rail-card {
@@ -2599,6 +2605,6 @@ img.avatar-token {
 }
 
 /* The border shine on the main buttons repaints every frame, so it only runs on screen. */
-[data-live]:not(.is-live) :is(.primary-action, .contact-icon)::before {
+[data-live]:not(.is-live) .primary-action::before {
   animation-play-state: paused;
 }

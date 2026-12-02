@@ -105,7 +105,7 @@ function CopyEmailButton() {
       aria-label={copied ? "Email address copied" : `Copy email address ${email}`}
       data-tip={copied ? "Copied" : "Copy email"}
     >
-      <ContactIcon name={copied ? "check" : "email"} />
+      <ContactIcon name={copied ? "check" : "copy"} />
     </button>
   );
 }
