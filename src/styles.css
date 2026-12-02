@@ -141,7 +141,7 @@ b {
 
 .identity-row {
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
   gap: 0.75rem;
   align-items: center;
 }
@@ -531,10 +531,13 @@ h3 {
 
 .stats-list dt {
   font-size: 2.25rem;
-  font-style: italic;
-  font-weight: var(--font-weight-stat);
+  font-weight: var(--font-weight-medium);
   line-height: 1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+}
+
+.stats-list dd .nowrap {
+  white-space: nowrap;
 }
 
 .stats-list dd {
@@ -849,7 +852,7 @@ h3 {
   flex: none;
   place-items: center;
   border-radius: 0.625rem;
-  background: #ffffff;
+  background: var(--color-tool-tile);
   box-shadow:
     0 1px 2px rgba(17, 17, 17, 0.06),
     0 4px 10px rgba(17, 17, 17, 0.05);
@@ -907,6 +910,7 @@ h3 {
 }
 
 .claude-card__total strong {
+  color: var(--color-foreground);
   font-size: var(--text-title);
   font-weight: var(--font-weight-medium);
   line-height: var(--leading-title);
@@ -1199,7 +1203,7 @@ img.avatar-token {
   }
 
   .identity-row {
-    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
     gap: 0.75rem;
   }
 
@@ -1916,15 +1920,18 @@ img.avatar-token {
   --mag: 0;
   --progress: 0;
 
+  /* Like a dock, a card near the pointer grows in place and its neighbours make room. */
+  --rail-card-width: 8.5rem;
+
   position: relative;
-  z-index: calc(var(--mag) * 10);
   flex: 0 0 auto;
-  width: 8.5rem;
+  width: calc(var(--rail-card-width) * (1 + var(--mag) * 0.22));
   aspect-ratio: 16 / 10;
   border: 0;
   padding: 0;
   background: none;
   cursor: pointer;
+  transition: width 140ms var(--motion-easing-out);
 }
 
 .rail-card__face {
@@ -1939,9 +1946,7 @@ img.avatar-token {
     0 calc(2px + var(--mag) * 10px) calc(6px + var(--mag) * 20px)
       rgba(0, 0, 0, calc(0.05 + var(--mag) * 0.14));
   filter: saturate(0.7) brightness(0.97);
-  transform: translateY(calc(var(--mag) * 2px)) scale(calc(1 + var(--mag) * 0.2));
   transition:
-    transform 200ms var(--motion-easing-out),
     box-shadow 200ms var(--motion-easing-out),
     filter 300ms ease;
 }
@@ -2429,7 +2434,7 @@ img.avatar-token {
   }
 
   .rail-card {
-    width: 6rem;
+    --rail-card-width: 6rem;
   }
 
   .project-rail__track {
@@ -2448,18 +2453,28 @@ img.avatar-token {
 }
 
 /* Dark theme details */
-:root[data-theme="dark"] .client-logo[data-invert] {
+/* Black marks (client logos, tool icons) turn white on dark. */
+:root[data-theme="dark"] img[data-invert] {
   filter: invert(1);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .client-logo[data-invert] {
+  :root:not([data-theme="light"]) img[data-invert] {
     filter: invert(1);
   }
 }
 
-/* Theme toggle: shows the theme it switches to. */
+/* Theme toggle: sits in the page's top-right corner and shows the theme it switches to.
+   On desktop the shell does not scroll, so it stays in reach; on phones it stays at the top. */
+.app-shell {
+  position: relative;
+}
+
 .theme-toggle {
+  position: absolute;
+  z-index: 20;
+  top: clamp(0.75rem, 1.5vw, 1.25rem);
+  right: clamp(0.75rem, 1.5vw, 1.25rem);
   display: grid;
   width: 2.5rem;
   height: 2.5rem;
@@ -2469,6 +2484,7 @@ img.avatar-token {
   border-radius: var(--radius-full);
   padding: 0;
   background: var(--color-background);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
   color: var(--color-foreground);
   cursor: pointer;
   transition:

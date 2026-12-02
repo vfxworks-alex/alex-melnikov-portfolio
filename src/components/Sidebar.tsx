@@ -16,7 +16,6 @@ import {
 import { ContactIcon } from "./ContactIcon";
 import { ScrambleText } from "./ScrambleText";
 import { ServiceIcon } from "./ServiceIcon";
-import { ThemeToggle } from "./ThemeToggle";
 import { TokenActivity } from "./TokenActivity";
 import { useLiveRegions } from "./useLiveRegions";
 import { useReveal } from "./useReveal";
@@ -131,7 +130,6 @@ function Overview() {
               <ScrambleText text={profile.role} delay={700} charMs={26} />
             </p>
           </div>
-          <ThemeToggle />
         </div>
 
         <div className="intro-about" data-reveal style={order(1)}>
@@ -157,7 +155,17 @@ function Overview() {
             {profile.stats.map((stat) => (
               <div key={stat.label}>
                 <dt>{stat.value}</dt>
-                <dd>{stat.label}</dd>
+                <dd>
+                  {stat.label.split(/(\S+-\S+)/).map((part, i) =>
+                    i % 2 ? (
+                      <span className="nowrap" key={i}>
+                        {part}
+                      </span>
+                    ) : (
+                      part
+                    ),
+                  )}
+                </dd>
               </div>
             ))}
           </dl>
@@ -185,7 +193,15 @@ function Overview() {
           {stack.map((tool, index) => (
             <span key={tool.name} style={{ ...order(index), "--tool": tool.tint } as CSSProperties}>
               <span className="tool-icon">
-                <img src={tool.icon} alt="" width="22" height="22" loading="lazy" decoding="async" />
+                <img
+                  src={tool.icon}
+                  alt=""
+                  width="22"
+                  height="22"
+                  loading="lazy"
+                  decoding="async"
+                  data-invert={"invertOnDark" in tool ? true : undefined}
+                />
               </span>
               {tool.name}
             </span>

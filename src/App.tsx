@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ProjectOverlay } from "./components/ProjectOverlay";
 import { Sidebar } from "./components/Sidebar";
+import { ThemeToggle } from "./components/ThemeToggle";
 import { WorkGrid } from "./components/WorkGrid";
 import { projects } from "./data/projects";
 import type { Project } from "./data/projects";
@@ -101,6 +102,7 @@ export default function App() {
       inert={selectedProject ? true : undefined}
       aria-hidden={selectedProject ? true : undefined}
     >
+      <ThemeToggle />
       <Sidebar />
       <WorkGrid
         projects={projects}

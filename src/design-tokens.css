@@ -1,6 +1,6 @@
 /* Typography
-   Switzer, self-hosted. Three faces: Regular 400 and Medium 500 carry every text role,
-   ExtraBold Italic 800 is only for the stat figures. Nothing is synthesized.
+   Switzer, self-hosted. Two faces: Regular 400 and Medium 500 carry every text role.
+   Nothing is synthesized.
    One role scale: each role's size, line-height and tracking travel together. */
 @font-face {
   font-family: "Switzer";
@@ -18,13 +18,6 @@
   src: url("./assets/fonts/switzer-500.woff2") format("woff2");
 }
 
-@font-face {
-  font-family: "Switzer";
-  font-style: italic;
-  font-weight: 800;
-  font-display: swap;
-  src: url("./assets/fonts/switzer-800-italic.woff2") format("woff2");
-}
 
 :root {
   color-scheme: light;
@@ -34,7 +27,6 @@
     sans-serif;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
-  --font-weight-stat: 800;
 
   /* Roles */
   --text-display: clamp(2.25rem, 10cqi, 3.5rem); /* project title in the overlay */
@@ -134,6 +126,7 @@
   --color-media-shadow: rgba(0, 0, 0, 0.45);
   --color-card-shadow: rgba(17, 17, 17, 0.12);
   --color-heat-empty: rgba(17, 17, 17, 0.06);
+  --color-tool-tile: #ffffff;
 }
 
 /* Dark theme: chosen with the toggle (data-theme="dark"), or by the system when the
@@ -153,6 +146,7 @@
   --color-avatar-foreground: rgba(255, 255, 255, 0.7);
   --color-heat-empty: rgba(255, 255, 255, 0.08);
   --color-card-shadow: rgba(0, 0, 0, 0.5);
+  --color-tool-tile: #2a2a2a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -171,5 +165,6 @@
     --color-avatar-foreground: rgba(255, 255, 255, 0.7);
     --color-heat-empty: rgba(255, 255, 255, 0.08);
     --color-card-shadow: rgba(0, 0, 0, 0.5);
+    --color-tool-tile: #2a2a2a;
   }
 }

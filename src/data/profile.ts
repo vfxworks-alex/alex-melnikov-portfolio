@@ -70,9 +70,9 @@ export const stack = [
   { name: "After Effects", icon: "/media/icons/software/after-effects.svg", tint: "#9999ff" },
   { name: "Cinema 4D", icon: "/media/icons/software/cinema-4d.svg", tint: "#3d6bff" },
   { name: "Figma", icon: "/media/icons/software/figma.svg", tint: "#a259ff" },
-  { name: "Rive", icon: "/media/icons/software/rive.svg", tint: "#8a8a8a" },
-  { name: "Codex", icon: "/media/icons/software/codex.svg", tint: "#10a37f" },
-  { name: "Three.js", icon: "/media/icons/software/three-js.svg", tint: "#5b8def" },
+  { name: "Rive", icon: "/media/icons/software/rive.svg", tint: "#8a8a8a", invertOnDark: true },
+  { name: "Codex", icon: "/media/icons/software/codex.svg", tint: "#10a37f", invertOnDark: true },
+  { name: "Three.js", icon: "/media/icons/software/three-js.svg", tint: "#5b8def", invertOnDark: true },
 ];
 
 export const claudeTool = {
