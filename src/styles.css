@@ -85,7 +85,6 @@ b {
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-behavior: smooth;
-  border-right: 1px solid var(--color-border);
   background: var(--color-background);
   container-type: inline-size;
 }
@@ -378,12 +377,14 @@ h3 {
   min-width: 0;
   height: 3.125rem;
   place-items: center;
-  overflow: hidden;
 }
 
+/* The strip is taller than its slot (negative margins) so hovered logos can grow and
+   lift without being clipped. */
 .client-marquee {
   width: 100%;
-  height: 2.875rem;
+  height: 4.5rem;
+  margin-block: -0.6875rem;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(
     90deg,
@@ -419,12 +420,33 @@ h3 {
   padding-right: var(--client-gap);
 }
 
+/* Hover (LogoMarquee): the strip slows down, logos near the pointer swell and lift like a
+   dock, tilt with the pointer's speed, and the rest fade back to grey. --mag and --tilt
+   are eased per frame in JS. */
 .client-logo {
+  --mag: 0;
+  --tilt: 0;
+  --logo-tone: grayscale(0);
   display: block;
   width: auto;
   height: var(--size-client-logo);
   flex: none;
   object-fit: contain;
+  transform: translateY(calc(var(--mag) * -0.25rem)) rotate(calc(var(--tilt) * 1deg))
+    scale(calc(1 + var(--mag) * 0.3));
+  filter: var(--logo-tone);
+  will-change: transform;
+}
+
+/* Logos are trimmed to their artwork: marks sit at one height, wordmarks a little lower so
+   their letters weigh about the same as the marks. */
+.client-logo[data-wordmark] {
+  height: var(--size-client-wordmark);
+}
+
+.client-slab.is-hovering .client-logo {
+  --logo-tone: grayscale(calc(1 - var(--mag)));
+  opacity: calc(0.4 + var(--mag) * 0.6);
 }
 
 @keyframes client-marquee {
@@ -532,6 +554,21 @@ h3 {
   font-weight: var(--font-weight-medium);
   line-height: 1;
   letter-spacing: -0.03em;
+}
+
+/* Pixel figure: the box is the figure's own 35px; the canvas hangs over it to the top
+   and right so sparks have room to fly out of the cell. */
+.pixel-stat {
+  position: relative;
+  display: block;
+  height: 2.5rem;
+}
+
+.pixel-stat canvas {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
 }
 
 .stats-list dd .nowrap {
@@ -896,23 +933,28 @@ h3 {
   gap: 0.75rem;
 }
 
-.claude-card__name {
+/* Name and total share one baseline, and the line is centred on the icon tile. */
+.claude-card__line {
+  display: flex;
   min-width: 0;
   flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
 }
 
 .claude-card__total {
-  display: grid;
-  justify-items: end;
-  text-align: end;
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
 }
 
 .claude-card__total strong {
   color: var(--color-foreground);
-  font-size: var(--text-title);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
-  line-height: var(--leading-title);
-  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-caption);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2461,12 +2503,12 @@ img.avatar-token {
 /* Dark theme details */
 /* Black marks (client logos, tool icons) turn white on dark. */
 :root[data-theme="dark"] img[data-invert] {
-  filter: invert(1);
+  filter: invert(1) var(--logo-tone, );
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) img[data-invert] {
-    filter: invert(1);
+    filter: invert(1) var(--logo-tone, );
   }
 }
 

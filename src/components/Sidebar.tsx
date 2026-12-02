@@ -14,6 +14,7 @@ import {
   testimonials,
 } from "../data/profile";
 import { ContactIcon } from "./ContactIcon";
+import { PixelStat } from "./PixelStat";
 import { ScrambleText } from "./ScrambleText";
 import { ServiceIcon } from "./ServiceIcon";
 import { TokenActivity } from "./TokenActivity";
@@ -48,9 +49,81 @@ function Section({ title, children }: SectionProps) {
   );
 }
 
+const MARQUEE_SLOW = 0.22; // playback rate while hovered
+const MARQUEE_RADIUS = 150; // px of pointer influence
+
 function LogoMarquee() {
+  const slabRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const slab = slabRef.current;
+    if (!slab) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const logos = [...slab.querySelectorAll<HTMLElement>(".client-logo")];
+    const mags = logos.map(() => 0);
+    const tilts = logos.map(() => 0);
+    let pointerX: number | null = null;
+    let lastX = 0;
+    let velocity = 0;
+    let rate = 1;
+    let frame = 0;
+
+    const tick = () => {
+      const track = slab.querySelector<HTMLElement>(".client-track");
+      const animation = track?.getAnimations()[0];
+      const hovering = pointerX !== null;
+      rate += ((hovering ? MARQUEE_SLOW : 1) - rate) * 0.08;
+      if (animation) animation.playbackRate = rate;
+      velocity *= 0.86;
+
+      let moving = Math.abs(rate - (hovering ? MARQUEE_SLOW : 1)) > 0.005;
+      logos.forEach((logo, i) => {
+        let target = 0;
+        if (pointerX !== null) {
+          const rect = logo.getBoundingClientRect();
+          const t = Math.max(0, 1 - Math.abs(rect.left + rect.width / 2 - pointerX) / MARQUEE_RADIUS);
+          target = t * t * (3 - 2 * t);
+        }
+        mags[i] += (target - mags[i]) * 0.2;
+        tilts[i] += (Math.max(-9, Math.min(9, velocity * 0.9)) * mags[i] - tilts[i]) * 0.2;
+        if (Math.abs(target - mags[i]) > 0.002 || Math.abs(tilts[i]) > 0.05) moving = true;
+        logo.style.setProperty("--mag", mags[i].toFixed(3));
+        logo.style.setProperty("--tilt", tilts[i].toFixed(2));
+      });
+
+      frame = moving || hovering ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (pointerX === null) lastX = event.clientX;
+      velocity += event.clientX - lastX;
+      lastX = event.clientX;
+      pointerX = event.clientX;
+      slab.classList.add("is-hovering");
+      kick();
+    };
+    const onLeave = () => {
+      pointerX = null;
+      slab.classList.remove("is-hovering");
+      kick();
+    };
+
+    slab.addEventListener("pointermove", onMove);
+    slab.addEventListener("pointerleave", onLeave);
+    return () => {
+      cancelAnimationFrame(frame);
+      slab.removeEventListener("pointermove", onMove);
+      slab.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+
   return (
-    <div className="client-slab" role="group" aria-label="Selected client logos" data-live>
+    <div className="client-slab" role="group" aria-label="Selected client logos" data-live ref={slabRef}>
       <div className="client-marquee">
         <div className="client-track">
           {clientMarqueeCopies.map((isDuplicate) => (
@@ -63,10 +136,11 @@ function LogoMarquee() {
                 <img
                   className="client-logo"
                   data-invert={"invertOnDark" in client ? true : undefined}
+                  data-wordmark={"wordmark" in client ? true : undefined}
                   src={client.logo}
                   alt={isDuplicate ? "" : client.name}
-                  width="264"
-                  height="102"
+                  width={client.width}
+                  height={client.height}
                   decoding="async"
                   key={client.name}
                 />
@@ -154,7 +228,9 @@ function Overview() {
           <dl className="stats-list">
             {profile.stats.map((stat) => (
               <div key={stat.label}>
-                <dt>{stat.value}</dt>
+                <dt>
+                  <PixelStat value={stat.value} />
+                </dt>
                 <dd>
                   {stat.label.split(/(\S+-\S+)/).map((part, i) =>
                     i % 2 ? (

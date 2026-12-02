@@ -20,16 +20,16 @@ export const profile = {
 };
 
 export const clients = [
-  { name: "Ojingo", logo: "/media/logos/clients/ojingo.png", invertOnDark: true },
-  { name: "MTS", logo: "/media/logos/clients/mts.png" },
-  { name: "VK", logo: "/media/logos/clients/vk.png" },
-  { name: "Sber", logo: "/media/logos/clients/sber.png" },
-  { name: "Endy", logo: "/media/logos/clients/endy.png", invertOnDark: true },
-  { name: "Wellspin", logo: "/media/logos/clients/wellspin.png" },
-  { name: "Pixel Point", logo: "/media/logos/clients/pixel-point.png", invertOnDark: true },
-  { name: "Wonder Family", logo: "/media/logos/clients/wonder-family.png" },
-  { name: "Scale", logo: "/media/logos/clients/scale.png" },
-  { name: "Moonsight", logo: "/media/logos/clients/moonsight.png" },
+  { name: "Ojingo", logo: "/media/logos/clients/ojingo.svg", width: 60, height: 75, invertOnDark: true },
+  { name: "MTS", logo: "/media/logos/clients/mts.png", width: 70, height: 68 },
+  { name: "VK", logo: "/media/logos/clients/vk.png", width: 70, height: 70 },
+  { name: "Sber", logo: "/media/logos/clients/sber.png", width: 67, height: 68 },
+  { name: "Endy", logo: "/media/logos/clients/endy.png", width: 194, height: 47, wordmark: true, invertOnDark: true },
+  { name: "Wellspin", logo: "/media/logos/clients/wellspin.svg", width: 142, height: 142, invertOnDark: true },
+  { name: "Pixel Point", logo: "/media/logos/clients/pixel-point.svg", width: 832, height: 832, invertOnDark: true },
+  { name: "Wonder Family", logo: "/media/logos/clients/wonder-family.png", width: 78, height: 78 },
+  { name: "Skale", logo: "/media/logos/clients/skale.webp", width: 471, height: 120, wordmark: true },
+  { name: "Moonsight", logo: "/media/logos/clients/moonsight.svg", width: 193, height: 49, wordmark: true, invertOnDark: true },
 ];
 
 export const services: { title: string; icon: ServiceIconName; description: string }[] = [

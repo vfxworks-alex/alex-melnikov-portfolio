@@ -115,13 +115,13 @@ export function TokenActivity({ name, icon }: TokenActivityProps) {
         <span className="tool-icon">
           <img src={icon} alt="" width="22" height="22" loading="lazy" decoding="async" />
         </span>
-        <div className="claude-card__name">
+        <div className="claude-card__line">
           <h3>{name}</h3>
+          <p className="claude-card__total">
+            <strong>{formatTokens(activity.monthTokens)}</strong>
+            <span>tokens in 30 days</span>
+          </p>
         </div>
-        <p className="claude-card__total">
-          <strong>{formatTokens(activity.monthTokens)}</strong>
-          <span>tokens, last 30 days</span>
-        </p>
       </header>
 
       <div className="token-activity__graph">

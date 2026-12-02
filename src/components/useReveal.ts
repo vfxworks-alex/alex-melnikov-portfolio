@@ -1,7 +1,8 @@
 import { useEffect, type RefObject } from "react";
 
 // Reveals [data-reveal] elements inside `rootRef` as they scroll into view by adding
-// .is-revealed once. The hidden starting state only applies after this hook marks the root
+// .is-revealed, and takes it away once they have fully left, so the motion replays every
+// time a block comes back into view. The hidden starting state only applies after this hook marks the root
 // with .reveal-armed, so the content stays visible if scripts fail. The motion itself lives
 // in styles.css and is skipped under prefers-reduced-motion.
 export function useReveal(rootRef: RefObject<HTMLElement | null>) {
@@ -34,16 +35,17 @@ export function useReveal(rootRef: RefObject<HTMLElement | null>) {
       observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) {
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.08) {
               entry.target.classList.add("is-revealed");
-              observer?.unobserve(entry.target);
+            } else if (!entry.isIntersecting) {
+              entry.target.classList.remove("is-revealed");
             }
           });
         },
-        { root: scroller, rootMargin: "0px 0px -6% 0px", threshold: 0.08 },
+        { root: scroller, rootMargin: "0px 0px -6% 0px", threshold: [0, 0.08] },
       );
 
-      root.querySelectorAll("[data-reveal]:not(.is-revealed)").forEach((element) => {
+      root.querySelectorAll("[data-reveal]").forEach((element) => {
         observer?.observe(element);
       });
     };

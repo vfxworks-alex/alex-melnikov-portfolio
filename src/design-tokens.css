@@ -59,7 +59,7 @@
   --spacing-stack-title-copy: 0.75rem;
   --spacing-stack-copy-cards: 1.875rem;
   --spacing-primary-action-inline: 1.75rem;
-  --spacing-client-logo-gap: 1.25rem;
+  --spacing-client-logo-gap: 2.5rem;
   --spacing-stats-logo-top: 1.75rem;
   --spacing-stats-divider: 2rem;
   --spacing-timeline-entry-gap: 3rem;
@@ -70,7 +70,8 @@
   --size-site-max: 100rem;
   --size-sidebar-content-max: 30rem;
   --size-service-icon: 1.75rem;
-  --size-client-logo: 2.5rem;
+  --size-client-logo: 1.75rem;
+  --size-client-wordmark: 1.2rem;
   --border-action-shine: 0.125rem;
 
   /* Radius */
