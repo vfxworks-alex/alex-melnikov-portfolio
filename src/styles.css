@@ -1190,7 +1190,12 @@ img.avatar-token {
 
 .masonry-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* The right column is a few percent wider so it ends level with the two left columns
+     (wide cards plus portraits on the left, one portrait plus five squares on the right).
+     Without it the full-width scenes below would start under a hole in one column. */
+  grid-template-columns:
+    repeat(2, calc((100% - 2.10143 * var(--spacing-work-grid)) / 3.02254))
+    minmax(0, 1fr);
   grid-auto-rows: 1px;
   grid-auto-flow: dense;
   column-gap: var(--spacing-work-grid);
@@ -1209,6 +1214,10 @@ img.avatar-token {
 
 .project-card--size-wide {
   grid-column: span 2;
+}
+
+.project-card--size-full {
+  grid-column: 1 / -1;
 }
 
 .project-button {
@@ -1460,11 +1469,24 @@ img.avatar-token {
   }
 
   .masonry-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* Four portraits on the left, one portrait plus five squares on the right. */
+    grid-template-columns:
+      calc((100% - 0.70492 * var(--spacing-work-grid)) / 2.04918)
+      minmax(0, 1fr);
   }
 
   .project-card--size-wide {
     grid-column: span 2;
+  }
+}
+
+@media (min-width: 781px) and (max-width: 1100px) {
+  .project-card--tablet-late {
+    order: 1;
+  }
+
+  .project-card--size-full {
+    order: 2;
   }
 }
 

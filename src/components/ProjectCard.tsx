@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Project } from "../data/projects";
+import { registerPreview } from "./previewPlayback";
 
 type ProjectCardProps = {
   project: Project;
@@ -10,6 +11,7 @@ type ProjectCardProps = {
 
 export function ProjectCard({ project, index, isSelected, onSelect }: ProjectCardProps) {
   const cardRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const card = cardRef.current;
@@ -39,10 +41,22 @@ export function ProjectCard({ project, index, isSelected, onSelect }: ProjectCar
     return () => resizeObserver.disconnect();
   }, []);
 
+  useEffect(() => {
+    const card = cardRef.current;
+    const video = videoRef.current;
+    const src = project.previewVideo;
+
+    if (!card || !video || !src) {
+      return;
+    }
+
+    return registerPreview(card, video, src);
+  }, [project.previewVideo]);
+
   return (
     <article
       ref={cardRef}
-      className={`project-card project-card--size-${project.size} project-card--aspect-${project.videoAspect ?? "square"}${isSelected ? " is-selected" : ""}`}
+      className={`project-card project-card--size-${project.size} project-card--aspect-${project.videoAspect ?? "square"}${project.tabletLate ? " project-card--tablet-late" : ""}${isSelected ? " is-selected" : ""}`}
       style={{ animationDelay: `${index * 70}ms` }}
     >
       <button
@@ -60,13 +74,12 @@ export function ProjectCard({ project, index, isSelected, onSelect }: ProjectCar
           />
           {project.previewVideo ? (
             <video
-              autoPlay
+              ref={videoRef}
               muted
               playsInline
               loop
-              preload="metadata"
+              preload="auto"
               poster={project.poster}
-              src={project.previewVideo}
               aria-label={`${project.title} motion preview`}
             />
           ) : (

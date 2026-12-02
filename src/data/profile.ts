@@ -19,12 +19,14 @@ export const profile = {
 export const clients = [
   { name: "Ojingo", logo: "/media/logos/clients/ojingo.png" },
   { name: "MTS", logo: "/media/logos/clients/mts.png" },
-  { name: "Endy", logo: "/media/logos/clients/endy.png" },
   { name: "VK", logo: "/media/logos/clients/vk.png" },
+  { name: "Sber", logo: "/media/logos/clients/sber.png" },
+  { name: "Endy", logo: "/media/logos/clients/endy.png" },
   { name: "Wellspin", logo: "/media/logos/clients/wellspin.png" },
   { name: "Pixel Point", logo: "/media/logos/clients/pixel-point.png" },
   { name: "Wonder Family", logo: "/media/logos/clients/wonder-family.png" },
   { name: "Scale", logo: "/media/logos/clients/scale.png" },
+  { name: "Moonsight", logo: "/media/logos/clients/moonsight.png" },
 ];
 
 export const services = [
@@ -88,6 +90,13 @@ export const experience = [
 ];
 
 export const testimonials = [
+  {
+    name: "Mark Vassilevskiy",
+    role: "CEO, Skale",
+    quote:
+      "Really glad to be working with Alex. We've already shipped a couple of projects together, and both came together fast",
+    avatar: "/media/avatar/mark-vassilevskiy.png",
+  },
   {
     name: "Creative Mints",
     role: "Graphic Designer",

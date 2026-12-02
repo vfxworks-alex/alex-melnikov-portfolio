@@ -6,14 +6,110 @@ export type Project = {
   tools: string[];
   description: string;
   credit?: string;
-  size: "tall" | "wide" | "standard";
+  size: "tall" | "wide" | "standard" | "full";
   poster: string;
   previewVideo?: string;
   fullVideo?: string;
   videoAspect?: "wide" | "square" | "portrait";
+  tabletLate?: boolean;
 };
 
-export const projects: Project[] = [
+type Series = Pick<Project, "role" | "tools" | "description" | "credit" | "fullVideo"> & {
+  client: string;
+};
+
+const series = {
+  disrupt: {
+    client: "Sber",
+    role: "Motion design, animation, compositing",
+    tools: ["After Effects", "Cinema 4D"],
+    description:
+      "A showcase film for Sber's Disrupt program, presenting a whole line of AI products through fast interface motion, character moments, and a tightly paced edit",
+    credit:
+      "My contribution was created in collaboration with the Sber team. All rights to the video production and design belong to Sber",
+    fullVideo: "/media/videos/disrupt-full.mp4",
+  },
+  pit: {
+    client: "Scale Pit",
+    role: "Design, 3D, animation, compositing",
+    tools: ["After Effects", "Cinema 4D"],
+    description:
+      "A launch film for Pit Studio, combining glossy glass 3D forms, kinetic typography, and product UI into one confident enterprise story",
+    credit:
+      "My contribution was created in collaboration with the Scale team. All rights to the video production and design belong to Scale",
+    fullVideo: "/media/videos/pit-full.mp4",
+  },
+  wellspin: {
+    client: "Wellspin",
+    role: "Motion design, 3D, animation",
+    tools: ["After Effects", "Cinema 4D"],
+    description:
+      "A studio film for Wellspin that walks through mobile apps, landings, and desktop products with deep space atmosphere and soft 3D device moves",
+    credit: "Created for Wellspin. All rights to the video production and design belong to Wellspin",
+    fullVideo: "/media/videos/wellspin-full.mp4",
+  },
+  dawn: {
+    client: "Dawn",
+    role: "Motion design, animation, compositing",
+    tools: ["After Effects"],
+    description:
+      "A product film for Dawn, a fintech app by Moonsight, built on warm gradients, calm UI choreography, and clear money stories",
+    credit:
+      "My contribution was created in collaboration with the Moonsight team. All rights to the video production and design belong to Moonsight",
+    fullVideo: "/media/videos/dawn-full.mp4",
+  },
+} satisfies Record<string, Series>;
+
+// Every scene keeps its native 16:9 frame and runs the full width of the grid, one after
+// another below the main projects.
+//
+// Each clip is cut exactly on the source film's scene boundaries and fades in from and out
+// to its own background colour, so the loop seam is two identical frames. The poster is a
+// frame from the middle of the clip, and posterTime (the middle of that frame) is where
+// playback first starts, so the poster turns into motion without a jump. Later loops run
+// the whole clip, fades included.
+function scene(
+  id: string,
+  from: keyof typeof series,
+  title: string,
+  category: string,
+  posterTime: number,
+  fullVideo?: string,
+): Project {
+  const { client, fullVideo: filmVideo, ...info } = series[from];
+
+  return {
+    ...info,
+    id,
+    title: `${client}: ${title}`,
+    category,
+    size: "full",
+    videoAspect: "wide",
+    poster: `/media/posters/projects/video-frames/${id}.jpg`,
+    previewVideo: `/media/videos/${id}.mp4#t=${posterTime}`,
+    fullVideo: fullVideo ?? filmVideo,
+  };
+}
+
+const moreProjects: Project[] = [
+  scene("disrupt-logo", "disrupt", "Title", "Logo Animation", 3.0167),
+  scene("pit-enterprise", "pit", "Enterprise", "3D Product Film", 2.5167),
+  scene("wellspin-keyboard", "wellspin", "Devices", "3D Motion", 4.0167),
+  scene("dawn-cards", "dawn", "One Place", "UI Motion", 1.8083),
+  scene("dawn-card", "dawn", "Card", "3D Motion", 3.3167, "/media/videos/dawn-card-full.mp4"),
+  scene("pit-glass", "pit", "Co Pilot", "3D Motion", 3.2167),
+  scene("wellspin-intro", "wellspin", "Intro", "3D Motion", 4.0167),
+  scene("wellspin-wafer", "wellspin", "Wafer", "Web Motion", 1.65),
+  scene("dawn-palette", "dawn", "Palette", "Motion System", 2.975),
+];
+
+// The order is tuned so the three grid columns end level before the full-width scenes
+// start: the wide cards stack on the left, one portrait and all the squares fill the
+// right column, and the remaining portraits sit under the wide cards. The right column
+// is drawn slightly wider in CSS to close the last few pixels. In the two-column tablet
+// layout, cards marked tabletLate move after the other main cards so the two columns end
+// level there too.
+const baseProjects: Project[] = [
   {
     id: "final-render",
     title: "Pixel Point: Flux 2 Explainer",
@@ -57,6 +153,7 @@ export const projects: Project[] = [
     size: "wide",
     poster: "/media/posters/projects/video-frames/smart-speaker.jpg",
     previewVideo: "/media/videos/smart-speaker.mp4",
+    fullVideo: "/media/videos/smart-speaker-full.mp4",
     videoAspect: "wide",
   },
   {
@@ -72,6 +169,34 @@ export const projects: Project[] = [
     previewVideo: "/media/videos/keyboard.mp4",
     fullVideo: "/media/videos/keyboard-full.mp4",
     videoAspect: "portrait",
+  },
+  {
+    id: "camera",
+    title: "CCTV",
+    category: "3D Branding",
+    role: "Animation, lighting, edit",
+    tools: ["After Effects", "Cinema 4D"],
+    description:
+      "A clean product sequence focused on lens geometry, material contrast, and restrained motion for a premium hardware read",
+    size: "standard",
+    poster: "/media/posters/projects/video-frames/camera.jpg",
+    previewVideo: "/media/videos/camera.mp4",
+    fullVideo: "/media/videos/camera-full.mp4",
+    videoAspect: "square",
+  },
+  {
+    id: "button",
+    title: "Button",
+    category: "Micro Product Motion",
+    role: "Motion design, rendering",
+    tools: ["Cinema 4D", "After Effects"],
+    description:
+      "A short tactile study that sells click, pressure, and surface detail through timing rather than noise",
+    size: "standard",
+    poster: "/media/posters/projects/video-frames/button.jpg",
+    previewVideo: "/media/videos/button.mp4",
+    fullVideo: "/media/videos/button-full.mp4",
+    videoAspect: "square",
   },
   {
     id: "stash",
@@ -102,32 +227,6 @@ export const projects: Project[] = [
     videoAspect: "portrait",
   },
   {
-    id: "camera",
-    title: "CCTV",
-    category: "3D Branding",
-    role: "Animation, lighting, edit",
-    tools: ["After Effects", "Cinema 4D"],
-    description:
-      "A clean product sequence focused on lens geometry, material contrast, and restrained motion for a premium hardware read",
-    size: "standard",
-    poster: "/media/posters/projects/video-frames/camera.jpg",
-    previewVideo: "/media/videos/camera.mp4",
-    videoAspect: "square",
-  },
-  {
-    id: "button",
-    title: "Button",
-    category: "Micro Product Motion",
-    role: "Motion design, rendering",
-    tools: ["Cinema 4D", "After Effects"],
-    description:
-      "A short tactile study that sells click, pressure, and surface detail through timing rather than noise",
-    size: "standard",
-    poster: "/media/posters/projects/video-frames/button.jpg",
-    previewVideo: "/media/videos/button.mp4",
-    videoAspect: "square",
-  },
-  {
     id: "blue",
     title: "Blue System",
     category: "Abstract Motion",
@@ -138,7 +237,9 @@ export const projects: Project[] = [
     size: "standard",
     poster: "/media/posters/projects/video-frames/blue.jpg",
     previewVideo: "/media/videos/blue.mp4",
+    fullVideo: "/media/videos/blue-full.mp4",
     videoAspect: "square",
+    tabletLate: true,
   },
   {
     id: "zjglka",
@@ -151,7 +252,9 @@ export const projects: Project[] = [
     size: "standard",
     poster: "/media/posters/projects/video-frames/zjglka.jpg",
     previewVideo: "/media/videos/zjglka.mp4",
+    fullVideo: "/media/videos/zjglka-full.mp4",
     videoAspect: "square",
+    tabletLate: true,
   },
   {
     id: "fs",
@@ -168,20 +271,6 @@ export const projects: Project[] = [
     videoAspect: "portrait",
   },
   {
-    id: "all-widgets",
-    title: "Widgets",
-    category: "UI Motion",
-    role: "Design, animation, compositing",
-    tools: ["After Effects", "Figma"],
-    description:
-      "A modular interface-motion study that brings a complete widget system together through precise rhythm and transitions",
-    size: "standard",
-    poster: "/media/posters/projects/all-widgets.jpg",
-    previewVideo: "/media/videos/all-widgets-preview.mp4",
-    fullVideo: "/media/videos/all-widgets-full.mp4",
-    videoAspect: "square",
-  },
-  {
     id: "fff",
     title: "PixPop",
     category: "Vertical Motion Film",
@@ -194,5 +283,23 @@ export const projects: Project[] = [
     previewVideo: "/media/videos/fff-preview.mp4",
     fullVideo: "/media/videos/fff-full.mp4",
     videoAspect: "portrait",
+    tabletLate: true,
+  },
+  {
+    id: "all-widgets",
+    title: "Widgets",
+    category: "UI Motion",
+    role: "Design, animation, compositing",
+    tools: ["After Effects", "Figma"],
+    description:
+      "A modular interface-motion study that brings a complete widget system together through precise rhythm and transitions",
+    size: "standard",
+    poster: "/media/posters/projects/all-widgets.jpg",
+    previewVideo: "/media/videos/all-widgets-preview.mp4",
+    fullVideo: "/media/videos/all-widgets-full.mp4",
+    videoAspect: "square",
+    tabletLate: true,
   },
 ];
+
+export const projects: Project[] = [...baseProjects, ...moreProjects];
