@@ -102,7 +102,8 @@ function LogoMarquee() {
       track.style.transform = `translate3d(${-offset}px, 0, 0)`;
 
       tiltVelocity *= 0.86;
-      if (canHover) {
+      // Per-logo dock work only while hovered or easing back to rest.
+      if (canHover && (pointerX !== null || mags.some((m) => m > 0.002) || tilts.some((t) => Math.abs(t) > 0.05))) {
         logos.forEach((logo, i) => {
           let target = 0;
           if (pointerX !== null && !dragging) {

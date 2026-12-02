@@ -308,4 +308,25 @@ const baseProjects: Project[] = [
 export const projects: Project[] = [...baseProjects, ...moreProjects];
 
 // Small 16:10 crop of the poster for the project rail in the viewer.
+// 720p copies of the heaviest films (public/media/videos/*-mobile.mp4) for phones and slow or
+// data-saving connections.
+const MOBILE_FILMS = ["comp-4", "dawn", "disrupt", "final-render", "pit", "smart-speaker", "wellspin", "fff"];
+
+export const filmFor = (project: Project) => {
+  const film = project.fullVideo ?? project.previewVideo;
+  if (!film || typeof window === "undefined") return film;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
+    .connection;
+  const light =
+    window.matchMedia("(max-width: 780px)").matches ||
+    connection?.saveData === true ||
+    /(^|-)2g|3g/.test(connection?.effectiveType ?? "");
+  const name = film.match(/([^/]+)-full\.mp4$/)?.[1];
+  return light && name && MOBILE_FILMS.includes(name) ? film.replace("-full.mp4", "-mobile.mp4") : film;
+};
+
+// 640px-wide copies of the posters for small cards and 1x screens (public/media/posters/sm).
+export const smallPosterFor = (project: Project) =>
+  project.poster.replace("posters/projects/video-frames/", "posters/sm/").replace("posters/projects/", "posters/sm/");
+
 export const thumbFor = (project: Project) => `/media/posters/thumbs/${project.id}.webp`;

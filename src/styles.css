@@ -453,7 +453,6 @@ h3 {
   transform: translateY(calc(var(--mag) * -0.25rem)) rotate(calc(var(--tilt) * 1deg))
     scale(calc(1 + var(--mag) * 0.3));
   filter: var(--logo-tone);
-  will-change: transform;
 }
 
 /* Logos are trimmed to their artwork: marks sit at one height, wordmarks a little lower so
@@ -1619,10 +1618,11 @@ img.avatar-token {
     transform 560ms ease;
 }
 
+/* Transparent until frames arrive, so the poster underneath shows through. */
 .project-media video {
   z-index: 1;
   object-fit: contain;
-  background: var(--color-media-background);
+  background: transparent;
   opacity: 1;
   filter: grayscale(0.08) contrast(1.04);
   transition:
@@ -1971,6 +1971,17 @@ img.avatar-token {
   .reveal-armed .claude-card.is-revealed .token-activity__grid .token-activity__cell {
     animation: heat-in 520ms var(--motion-easing-out) both;
     animation-delay: calc(240ms + var(--i, 0) * 3ms);
+  }
+}
+
+/* Blur is the expensive part of the reveal; phones and touch screens skip it and keep the
+   fade and rise. */
+@media (max-width: 780px), (pointer: coarse) {
+  .reveal-armed [data-reveal],
+  .reveal-armed [data-reveal="list"] > *,
+  .reveal-armed [data-reveal].is-revealed,
+  .reveal-armed [data-reveal="list"].is-revealed > * {
+    filter: none;
   }
 }
 

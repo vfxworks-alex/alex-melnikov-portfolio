@@ -60,6 +60,8 @@ function reload(preview: Preview) {
 
 function checkVisiblePreviews() {
   if (document.visibilityState !== "visible") {
+    // Background tab: stop every decoder until the visitor comes back.
+    previews.forEach((preview) => preview.video.pause());
     return;
   }
 
@@ -98,6 +100,10 @@ function checkVisiblePreviews() {
       reload(preview);
     }
   });
+}
+
+function compactPlayback() {
+  return window.matchMedia("(max-width: 780px), (pointer: coarse)").matches;
 }
 
 // On desktop the work panel is the scroll container; on mobile the page scrolls. The
@@ -160,7 +166,9 @@ function connectObservers() {
         }
       });
     },
-    { root, rootMargin: "80px 0px" },
+    // Phones and small screens play only the previews in the middle band of the screen, so
+    // one or two decoders run at a time; larger screens play everything in view.
+    { root, rootMargin: compactPlayback() ? "-22% 0px -22% 0px" : "80px 0px" },
   );
 
   previews.forEach((_, card) => {

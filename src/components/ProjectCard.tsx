@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import type { Project } from "../data/projects";
+import { smallPosterFor, type Project } from "../data/projects";
 import { registerPreview } from "./previewPlayback";
+
+// Rendered width of each card size, so the browser picks the small poster where it fits.
+const POSTER_SIZES: Record<Project["size"], string> = {
+  standard: "(max-width: 780px) 100vw, 24vw",
+  tall: "(max-width: 780px) 100vw, 24vw",
+  wide: "(max-width: 780px) 100vw, 48vw",
+  full: "(max-width: 780px) 100vw, 72vw",
+};
 
 type ProjectCardProps = {
   project: Project;
@@ -75,6 +83,8 @@ export function ProjectCard({ project, index, isSelected, onSelect }: ProjectCar
           <img
             className="project-poster"
             src={project.poster}
+            srcSet={`${smallPosterFor(project)} 640w, ${project.poster} 1280w`}
+            sizes={POSTER_SIZES[project.size]}
             alt=""
             loading={index < 4 ? "eager" : "lazy"}
             fetchPriority={index < 2 ? "high" : undefined}
@@ -92,8 +102,7 @@ export function ProjectCard({ project, index, isSelected, onSelect }: ProjectCar
               muted
               playsInline
               loop
-              preload="auto"
-              poster={project.poster}
+              preload="none"
               aria-label={`${project.title} motion preview`}
             />
           ) : (

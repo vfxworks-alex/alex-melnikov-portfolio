@@ -53,6 +53,8 @@ export function PixelBorder({ idle = false }: { idle?: boolean }) {
     const fctx = fillCanvas?.getContext("2d");
     if (!canvas || !fillCanvas || !host || !ctx || !fctx) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Touch screens never hover, so the effect would only cost memory there.
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     host.classList.add("pixel-host");
 
     let fillCells: { x: number; y: number; alpha: number; at: number }[] = [];
@@ -275,6 +277,7 @@ export function PixelBorder({ idle = false }: { idle?: boolean }) {
     };
 
     const lap = () => {
+      if (visible && !document.hidden) ensureBuilt();
       if (visible && cells.length && !comets.length && !document.hidden) {
         comets.push({ pos: 0, dir: 1, speed: cells.length / 1.5, left: cells.length });
         start();
@@ -293,9 +296,16 @@ export function PixelBorder({ idle = false }: { idle?: boolean }) {
       start();
     };
 
-    build();
-    const resize = new ResizeObserver(build);
-    resize.observe(host);
+    // Canvases are sized on first use (hover or an idle lap), not on page load.
+    let built = false;
+    const resize = new ResizeObserver(() => built && build());
+    const ensureBuilt = () => {
+      if (built) return;
+      built = true;
+      build();
+      resize.observe(host);
+    };
+    host.addEventListener("pointerenter", ensureBuilt, { capture: true });
     host.addEventListener("pointerenter", onEnter);
     host.addEventListener("pointerleave", onLeave);
 
@@ -310,6 +320,7 @@ export function PixelBorder({ idle = false }: { idle?: boolean }) {
       window.clearInterval(idleTimer);
       resize.disconnect();
       observer.disconnect();
+      host.removeEventListener("pointerenter", ensureBuilt, { capture: true });
       host.removeEventListener("pointerenter", onEnter);
       host.removeEventListener("pointerleave", onLeave);
       host.classList.remove("pixel-host");

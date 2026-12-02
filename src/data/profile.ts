@@ -123,27 +123,27 @@ export const testimonials = [
     role: "CEO, Skale",
     quote:
       "Really glad to be working with Alex. We’ve already shipped a couple of projects together, and both came together fast",
-    avatar: "/media/avatar/mark-vassilevskiy.png",
+    avatar: "/media/avatar/mark-vassilevskiy.webp",
   },
   {
     name: "Creative Mints",
     role: "Graphic Designer",
     quote:
       "Had the pleasure of working with Alex. Everything went smoothly, and I’m really happy with the final outcome",
-    avatar: "/media/avatar/creative-mints.jpg",
+    avatar: "/media/avatar/creative-mints.webp",
   },
   {
     name: "Michael Bogdanovich",
     role: "Art Director, MTS Digital",
     quote:
       "We worked closely with Alex to build a motion system for the product. He brought clarity, consistency, and a strong visual rhythm to every interaction",
-    avatar: "/media/avatar/michael-bogdanovich.png",
+    avatar: "/media/avatar/michael-bogdanovich.webp",
   },
   {
     name: "Susanna S.",
     role: "CPO, VK ID",
     quote: "Fast, thoughtful, and visually exact. Our team really appreciated your work!",
-    avatar: "/media/avatar/susanna-s.png",
+    avatar: "/media/avatar/susanna-s.webp",
   },
 ];
 

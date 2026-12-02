@@ -1,6 +1,5 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { ProjectOverlay } from "./components/ProjectOverlay";
 import { Sidebar } from "./components/Sidebar";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { WorkGrid } from "./components/WorkGrid";
@@ -31,8 +30,21 @@ function withViewTransition(update: () => void, before?: () => void, after?: () 
   }
 
   before?.();
-  doc.startViewTransition(update).finished.finally(() => after?.());
+  const transition = doc.startViewTransition(update);
+  // A transition can be skipped (the viewport resized, another one started); the update
+  // still runs, so the rejection is expected and only the clean-up matters.
+  transition.ready.catch(() => {});
+  transition.finished.catch(() => {}).finally(() => after?.());
 }
+
+// The project viewer is its own chunk: it loads while the browser is idle after the first
+// paint (or on the first card hover), and opening a project waits for it only if it has not
+// arrived yet.
+type OverlayModule = typeof import("./components/ProjectOverlay");
+let overlayModule: OverlayModule | null = null;
+let overlayLoading: Promise<OverlayModule> | null = null;
+const loadOverlay = () =>
+  (overlayLoading ??= import("./components/ProjectOverlay").then((module) => (overlayModule = module)));
 
 export default function App() {
   useLinkedScroll(".sidebar", ".work-panel");
@@ -41,7 +53,17 @@ export default function App() {
   const selectedRef = useRef<Project | null>(null);
   selectedRef.current = selectedProject;
 
-  const openProject = useCallback((project: Project) => {
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 1200));
+    idle(() => void loadOverlay());
+    const panel = document.querySelector(".work-panel");
+    const early = () => void loadOverlay();
+    panel?.addEventListener("pointerover", early, { once: true, passive: true });
+    return () => panel?.removeEventListener("pointerover", early);
+  }, []);
+
+  const openProject = useCallback(async (project: Project) => {
+    if (!overlayModule) await loadOverlay();
     const media = cardMedia(project.id);
 
     withViewTransition(
@@ -111,8 +133,8 @@ export default function App() {
         selectedProjectId={selectedProject?.id}
         onSelectProject={openProject}
       />
-      {selectedProject && previousProject && nextProject ? (
-        <ProjectOverlay
+      {selectedProject && previousProject && nextProject && overlayModule ? (
+        <overlayModule.ProjectOverlay
           project={selectedProject}
           projects={projects}
           previousProject={previousProject}

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { thumbFor, type Project } from "../data/projects";
+import { filmFor, thumbFor, type Project } from "../data/projects";
 import { PixelBorder } from "./PixelBorder";
 import { ProjectRail } from "./ProjectRail";
 import { ScrambleText } from "./ScrambleText";
@@ -40,7 +40,7 @@ function ProjectMedia({ project, entering }: { project: Project; entering: boole
           controls
           preload="auto"
           poster={project.poster}
-          src={project.fullVideo ?? project.previewVideo}
+          src={filmFor(project)}
           aria-label={`${project.title} full video`}
           onCanPlay={() => setReady(true)}
           onPlaying={() => {
