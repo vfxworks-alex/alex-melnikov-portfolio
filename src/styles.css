@@ -2153,25 +2153,9 @@ img.avatar-token {
 }
 
 .rail-card[aria-current="true"] .rail-card__face {
+  outline: 1.5px solid var(--color-foreground);
+  outline-offset: 3px;
   filter: none;
-}
-
-/* The current card is framed by sparse, faint pixels along its straight edges; the
-   rounded corners stay open. */
-.rail-card[aria-current="true"]::after {
-  --rail-dot: color-mix(in oklab, var(--color-foreground) 45%, transparent);
-  --rail-dots-x: repeating-linear-gradient(90deg, var(--rail-dot) 0 2px, transparent 2px 9px);
-  --rail-dots-y: repeating-linear-gradient(180deg, var(--rail-dot) 0 2px, transparent 2px 9px);
-  position: absolute;
-  inset: -5px;
-  z-index: 1;
-  background:
-    var(--rail-dots-x) center top / calc(100% - 1.5rem) 2px no-repeat,
-    var(--rail-dots-x) center bottom / calc(100% - 1.5rem) 2px no-repeat,
-    var(--rail-dots-y) left center / 2px calc(100% - 1.5rem) no-repeat,
-    var(--rail-dots-y) right center / 2px calc(100% - 1.5rem) no-repeat;
-  content: "";
-  pointer-events: none;
 }
 
 .rail-card[aria-current="true"] .rail-card__progress {
