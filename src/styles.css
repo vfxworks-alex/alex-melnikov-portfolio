@@ -1838,9 +1838,7 @@ img.avatar-token {
     height: auto;
     min-height: 0;
     overflow: visible;
-    /* Less room below: the row is as tall as its tallest card, so wide cards already have
-       some space under them. */
-    padding: var(--spacing-section-content) 0 2.5rem;
+    padding: var(--spacing-section-content) 0;
     border-bottom: 0;
     background-image: var(--rule-pixel);
     background-position: bottom;
@@ -1866,10 +1864,9 @@ img.avatar-token {
   }
 
   /* Works: one row you swipe sideways instead of a long column, so the profile sections
-     are a short scroll away. Each card keeps its own shape. Wide films are the widest (the
-     next card peeks in at the edge to show the row goes on), squares are a little smaller,
-     and portraits are capped at 1.1× the unit in height so they do not make the whole row
-     tall and leave gaps around the wide cards. */
+     are a short scroll away. Every card has the same height and keeps its own shape, so
+     only the widths differ: a 16:9 film fills the screen but for the edge of the next card
+     (which shows the row goes on), squares and portraits are narrower. */
   .work-heading {
     display: flex;
     align-items: baseline;
@@ -1883,7 +1880,9 @@ img.avatar-token {
   }
 
   .masonry-grid {
-    --strip-unit: min(61vw, 15rem);
+    /* Card height: a 16:9 card as wide as the screen minus the left inset (1.25rem), the
+       gap (0.625rem) and a ~1.4rem sliver of the next card; capped on wider screens. */
+    --strip-height: min(calc((100vw - 3.25rem) * 9 / 16), 13.5rem);
     display: flex;
     align-items: flex-start;
     gap: 0.625rem;
@@ -1914,18 +1913,18 @@ img.avatar-token {
   .project-card--size-full {
     flex: none;
     grid-column: auto;
-    width: var(--strip-unit);
+    width: var(--strip-height);
     align-self: flex-start;
     padding-bottom: 0;
     scroll-snap-align: start;
   }
 
   .project-card--aspect-wide {
-    width: calc(var(--strip-unit) * 4 / 3);
+    width: calc(var(--strip-height) * 16 / 9);
   }
 
   .project-card--aspect-portrait {
-    width: calc(var(--strip-unit) * 1.1 * var(--media-ratio, 0.5625));
+    width: calc(var(--strip-height) * var(--media-ratio, 0.5625));
   }
 
   .project-caption {
@@ -1950,6 +1949,18 @@ img.avatar-token {
     max-width: none;
     font-size: var(--text-caption);
     text-align: left;
+  }
+
+  /* Portrait cards in the swipe row are narrow; they show the title only, and the
+     category stays in the project viewer. */
+  .project-media {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 9rem) {
+    .project-caption span:last-child {
+      display: none;
+    }
   }
 }
 
