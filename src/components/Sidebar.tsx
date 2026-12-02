@@ -1,15 +1,22 @@
-import { useRef, type ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import {
   clients,
   contactIntro,
   contacts,
   experience,
   profile,
+  claudeTool,
   services,
   stack,
   stackDescription,
   testimonials,
 } from "../data/profile";
+import { ServiceIcon } from "./ServiceIcon";
+import { TokenActivity } from "./TokenActivity";
+import { useReveal } from "./useReveal";
+
+// Index for staggered reveals (see [data-reveal="list"] in styles.css).
+const order = (n: number) => ({ "--n": n }) as CSSProperties;
 
 type SectionProps = {
   title: string;
@@ -28,7 +35,9 @@ function Section({ title, children }: SectionProps) {
       className={`profile-section profile-section--${sectionSlug}`}
       aria-labelledby={titleId}
     >
-      <h2 id={titleId}>{title}</h2>
+      <h2 id={titleId} data-reveal="title">
+        <span>{title}</span>
+      </h2>
       {children}
     </section>
   );
@@ -68,7 +77,7 @@ function Overview() {
   return (
     <>
       <section className="intro-block" aria-label="About Alex">
-        <div className="identity-row">
+        <div className="identity-row" data-reveal style={order(0)}>
           <img
             className="profile-avatar"
             src={profile.avatar}
@@ -82,11 +91,11 @@ function Overview() {
           </div>
         </div>
 
-        <div className="intro-about">
+        <div className="intro-about" data-reveal style={order(1)}>
           <p className="about-copy">{profile.about}</p>
         </div>
 
-        <div className="intro-cta">
+        <div className="intro-cta" data-reveal style={order(2)}>
           <a className="primary-action" href="#reach-out">
             Get in touch
           </a>
@@ -111,9 +120,10 @@ function Overview() {
       </section>
 
       <Section title="Services">
-        <div className="service-list">
-          {services.map((service) => (
-            <article key={service.title}>
+        <div className="service-list" data-reveal="list">
+          {services.map((service, index) => (
+            <article key={service.title} style={order(index)}>
+              <ServiceIcon name={service.icon} />
               <h3>{service.title}</h3>
               <p>{service.description}</p>
             </article>
@@ -122,21 +132,41 @@ function Overview() {
       </Section>
 
       <Section title="Stack">
-        <p className="stack-description">{stackDescription}</p>
-        <div className="tag-cloud" aria-label="Tools">
-          {stack.map((tool) => (
-            <span key={tool.name}>
-              <img src={tool.icon} alt="" width="28" height="28" loading="lazy" decoding="async" />
+        <p className="stack-description" data-reveal>
+          {stackDescription}
+        </p>
+        <div className="tag-cloud" aria-label="Tools" data-reveal="list">
+          {stack.map((tool, index) => (
+            <span key={tool.name} style={{ ...order(index), "--tool": tool.tint } as CSSProperties}>
+              <span className="tool-icon">
+                <img src={tool.icon} alt="" width="22" height="22" loading="lazy" decoding="async" />
+              </span>
               {tool.name}
             </span>
           ))}
         </div>
+        <article
+          className="claude-card"
+          data-reveal
+          style={{ "--tool": claudeTool.tint } as CSSProperties}
+        >
+          <header className="claude-card__head">
+            <span className="tool-icon">
+              <img src={claudeTool.icon} alt="" width="22" height="22" loading="lazy" decoding="async" />
+            </span>
+            <div>
+              <h3>{claudeTool.name}</h3>
+              <p>{claudeTool.note}</p>
+            </div>
+          </header>
+          <TokenActivity />
+        </article>
       </Section>
 
       <Section title="Experience">
-        <div className="timeline-list">
-          {experience.map((item) => (
-            <article key={`${item.company}-${item.years}`}>
+        <div className="timeline-list" data-reveal="list">
+          {experience.map((item, index) => (
+            <article key={`${item.company}-${item.years}`} style={order(index)}>
               <span>{item.years}</span>
               <h3>{item.company}</h3>
               <p className="role-line">{item.role}</p>
@@ -147,40 +177,41 @@ function Overview() {
       </Section>
 
       <Section title="Testimonials">
-        <div className="testimonial-list">
-          {testimonials.map((testimonial) => (
-            <figure key={testimonial.name}>
-              {testimonial.avatar.startsWith("/") ? (
-                <img
-                  className="avatar-token"
-                  src={testimonial.avatar}
-                  alt=""
-                  width="42"
-                  height="42"
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <div className="avatar-token" aria-hidden="true">
-                  {testimonial.avatar}
-                </div>
-              )}
-              <div className="testimonial-content">
-                <figcaption>
+        <div className="testimonial-list" data-reveal="list">
+          {testimonials.map((testimonial, index) => (
+            <figure key={testimonial.name} style={order(index)}>
+              <blockquote>“{testimonial.quote}”</blockquote>
+              <figcaption>
+                {testimonial.avatar.startsWith("/") ? (
+                  <img
+                    className="avatar-token"
+                    src={testimonial.avatar}
+                    alt=""
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <span className="avatar-token" aria-hidden="true">
+                    {testimonial.avatar}
+                  </span>
+                )}
+                <span className="testimonial-author">
                   <strong>{testimonial.name}</strong>
-                  <span aria-hidden="true">•</span>
                   <span>{testimonial.role}</span>
-                </figcaption>
-                <blockquote>“{testimonial.quote}”</blockquote>
-              </div>
+                </span>
+              </figcaption>
             </figure>
           ))}
         </div>
       </Section>
 
       <Section title="Reach out">
-        <p className="reachout-copy">{contactIntro}</p>
-        <div className="contact-list">
+        <p className="reachout-copy" data-reveal>
+          {contactIntro}
+        </p>
+        <div className="contact-list" data-reveal style={order(1)}>
           {contacts.map((contact) => (
             <a
               href={contact.href}
@@ -203,6 +234,7 @@ function Overview() {
 
 export function Sidebar() {
   const sidebarRef = useRef<HTMLElement | null>(null);
+  useReveal(sidebarRef);
 
   const scrollToSidebarTop = () => {
     if (sidebarRef.current) {

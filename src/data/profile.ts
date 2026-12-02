@@ -1,3 +1,5 @@
+import type { ServiceIconName } from "../components/ServiceIcon";
+
 export const profile = {
   name: "Alex Melnikov",
   role: "Motion Designer & 3D Artist",
@@ -29,44 +31,58 @@ export const clients = [
   { name: "Moonsight", logo: "/media/logos/clients/moonsight.png" },
 ];
 
-export const services = [
+export const services: { title: string; icon: ServiceIconName; description: string }[] = [
   {
     title: "Motion Design",
+    icon: "motion",
     description: "Launch films, social systems, and campaign motion with a clear visual rhythm",
   },
   {
     title: "3D Animation",
+    icon: "3d",
     description: "Product-focused 3D scenes, materials, lighting, and camera choreography",
   },
   {
     title: "Product Animation",
+    icon: "product",
     description: "Short explainers and hero sequences that make software and hardware feel tangible",
   },
   {
     title: "UI Motion",
+    icon: "ui",
     description: "Interaction principles, micro-animations, and motion specs for product teams",
   },
   {
     title: "Brand Films",
+    icon: "film",
     description: "Editorial moving-image pieces for identity launches, events, and campaigns",
   },
   {
     title: "Art Direction",
+    icon: "direction",
     description: "Look development, storyboards, motion language, and production guidance",
   },
 ];
 
+// tint is the tool's brand colour; it only tints the chip's background glow.
 export const stack = [
-  { name: "After Effects", icon: "/media/icons/software/after-effects.svg" },
-  { name: "Cinema 4D", icon: "/media/icons/software/cinema-4d.svg" },
-  { name: "Figma", icon: "/media/icons/software/figma.svg" },
-  { name: "Rive", icon: "/media/icons/software/rive.svg" },
-  { name: "Codex", icon: "/media/icons/software/codex.svg" },
-  { name: "Three.js", icon: "/media/icons/software/three-js.svg" },
+  { name: "After Effects", icon: "/media/icons/software/after-effects.svg", tint: "#9999ff" },
+  { name: "Cinema 4D", icon: "/media/icons/software/cinema-4d.svg", tint: "#3d6bff" },
+  { name: "Figma", icon: "/media/icons/software/figma.svg", tint: "#a259ff" },
+  { name: "Rive", icon: "/media/icons/software/rive.svg", tint: "#8a8a8a" },
+  { name: "Codex", icon: "/media/icons/software/codex.svg", tint: "#10a37f" },
+  { name: "Three.js", icon: "/media/icons/software/three-js.svg", tint: "#5b8def" },
 ];
 
+export const claudeTool = {
+  name: "Claude",
+  icon: "/media/icons/software/claude.svg",
+  tint: "#d97757",
+  note: "AI pair for code, scripts and creative experiments",
+};
+
 export const stackDescription =
-  "After Effects and Cinema 4D are at the core of my work. I also use Midjourney and Kling for AI-powered image and video generation, with AI-assisted coding as an additional tool for creative experiments";
+  "After Effects and Cinema 4D are at the core of my work. I also use Midjourney and Kling for AI-powered image and video generation, with Claude for AI-assisted coding as an additional tool for creative experiments";
 
 export const experience = [
   {

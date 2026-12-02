@@ -493,27 +493,6 @@ h3 {
 
 .service-list {
   gap: var(--spacing-service-entry-gap);
-  counter-reset: services;
-}
-
-.service-list article {
-  counter-increment: services;
-}
-
-.service-list h3::before {
-  display: inline-flex;
-  width: var(--size-service-counter);
-  height: var(--size-service-counter);
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-subtle);
-  font-size: var(--text-caption);
-  line-height: 1;
-  content: counter(services);
-  font-variant-numeric: tabular-nums;
 }
 
 .service-list article,
@@ -525,15 +504,140 @@ h3 {
 
 .service-list article {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-service-heading-copy);
+  grid-template-columns: var(--size-service-icon) minmax(0, 1fr);
+  column-gap: var(--spacing-service-icon-gap);
+  row-gap: 0.25rem;
+  align-items: start;
 }
 
 .service-list h3 {
   display: flex;
-  gap: var(--spacing-service-counter-gap);
+  min-height: var(--size-service-icon);
   align-items: center;
   margin-bottom: 0;
+}
+
+.service-list p {
+  grid-column: 2;
+}
+
+/* Service icons: a tinted tile, ink strokes, one accent element per icon. */
+.service-icon {
+  display: grid;
+  width: var(--size-service-icon);
+  height: var(--size-service-icon);
+  grid-row: span 2;
+  place-items: center;
+  border-radius: var(--radius-thumbnail);
+  background: var(--color-surface-subtle);
+  color: var(--color-foreground);
+  transition: background 240ms ease;
+}
+
+.service-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.service-icon .si-dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.service-icon .si-accent {
+  stroke: var(--color-accent);
+}
+
+.service-icon .si-accent-fill {
+  fill: var(--color-accent);
+  stroke: none;
+}
+
+.service-icon .si-draw {
+  stroke-dasharray: 1;
+}
+
+.service-icon .si-sprocket {
+  stroke-dasharray: 0 3;
+  stroke-dashoffset: -1.5;
+}
+
+.service-icon .si-lift,
+.service-icon .si-knob,
+.service-icon .si-frame {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .service-icon .si-lift,
+  .service-icon .si-knob,
+  .service-icon .si-frame {
+    transition: transform 520ms var(--motion-easing-out);
+  }
+
+  .service-icon .si-sprocket {
+    transition: stroke-dashoffset 520ms var(--motion-easing-out);
+  }
+
+  .service-list article:hover .service-icon {
+    background: var(--color-surface-hover);
+  }
+
+  .service-list article:hover .si-draw {
+    animation: service-icon-draw 720ms var(--motion-easing-out) both;
+  }
+
+  .service-list article:hover .si-lift {
+    transform: translateY(-3px);
+  }
+
+  .service-list article:hover .si-sweep {
+    animation: service-icon-sweep 900ms var(--motion-easing-out) both;
+  }
+
+  .service-list article:hover .si-knob {
+    transform: translateX(8.5px);
+  }
+
+  .service-list article:hover .si-sprocket {
+    stroke-dashoffset: -4.5;
+  }
+
+  .service-list article:hover .si-frame {
+    transform: scale(0.84);
+  }
+}
+
+@keyframes service-icon-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes service-icon-sweep {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  35% {
+    transform: translateY(-4.5px);
+  }
+
+  70% {
+    transform: translateY(4.5px);
+  }
 }
 
 .timeline-list h3 {
@@ -552,28 +656,236 @@ h3 {
   color: var(--color-foreground-muted);
 }
 
-.tag-cloud span {
+/* Stack chips: a glow in the tool's brand colour sits behind each chip. On hover the glow
+   drifts across and the icon tile tips up; the chip itself stays put. */
+.tag-cloud > span {
+  --tool: #8a8a8a;
+  position: relative;
   display: flex;
   min-width: 0;
   min-height: 3.75rem;
   align-items: center;
   gap: 0.75rem;
-  border: 0;
-  border-radius: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-thumbnail);
   padding: 0.65rem 0.8rem;
   background: var(--color-surface-subtle);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tool) 14%, transparent);
   color: var(--color-foreground);
   font-size: var(--text-body);
   font-weight: var(--font-weight-regular);
+  isolation: isolate;
 }
 
-.tag-cloud img {
-  display: block;
-  width: 1.75rem;
-  height: 1.75rem;
+.tag-cloud > span::before,
+.claude-card::before {
+  position: absolute;
+  z-index: -1;
+  inset: -60% -30%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--tool) 34%, transparent),
+    transparent
+  );
+  content: "";
+  pointer-events: none;
+  transform: translate(-38%, -18%);
+  transition: transform 900ms var(--motion-easing-out);
+}
+
+.tool-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
   flex: none;
+  place-items: center;
+  border-radius: 0.625rem;
+  background: var(--color-background);
+  box-shadow:
+    0 1px 2px rgba(17, 17, 17, 0.06),
+    0 4px 12px color-mix(in oklab, var(--tool) 22%, transparent);
+  transition: transform 520ms var(--motion-easing-out);
+}
+
+.tool-icon img {
+  display: block;
+  width: 1.375rem;
+  height: 1.375rem;
   object-fit: contain;
 }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tag-cloud > span:hover::before {
+    transform: translate(30%, 8%);
+  }
+
+  .tag-cloud > span:hover .tool-icon {
+    transform: translateY(-2px) rotate(-6deg);
+  }
+}
+
+/* Claude card with the token activity graph */
+.claude-card {
+  --tool: #d97757;
+  --heat-0: rgba(17, 17, 17, 0.06);
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  background: var(--color-surface-subtle);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tool) 16%, transparent);
+  isolation: isolate;
+}
+
+.claude-card::before {
+  inset: -70% -40% 30% 20%;
+  transform: none;
+}
+
+.claude-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.claude-card__head h3 {
+  font-size: var(--text-body);
+  line-height: var(--leading-caption);
+}
+
+.claude-card__head p {
+  color: var(--color-foreground-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.token-activity {
+  display: grid;
+  gap: 1rem;
+}
+
+.token-activity__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.token-activity__stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.125rem;
+}
+
+.token-activity__stats dt {
+  color: var(--color-foreground-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.token-activity__stats dd {
+  margin: 0;
+  font-size: var(--text-lead);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-heading);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.token-activity__graph {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.token-activity__months,
+.token-activity__grid {
+  display: grid;
+  grid-template-columns: repeat(26, minmax(0, 1fr));
+  column-gap: 3px;
+}
+
+.token-activity__months span {
+  grid-row: 1;
+  color: var(--color-foreground-muted);
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.token-activity__grid {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, auto);
+  row-gap: 3px;
+}
+
+.token-activity__cell {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: var(--heat-0);
+}
+
+.token-activity__cell[data-level="1"] {
+  background: color-mix(in oklab, var(--tool) 30%, var(--heat-0));
+}
+
+.token-activity__cell[data-level="2"] {
+  background: color-mix(in oklab, var(--tool) 55%, var(--heat-0));
+}
+
+.token-activity__cell[data-level="3"] {
+  background: color-mix(in oklab, var(--tool) 78%, var(--heat-0));
+}
+
+.token-activity__cell[data-level="4"] {
+  background: var(--tool);
+}
+
+.token-activity__cell--future {
+  background: transparent;
+}
+
+.token-activity__grid .token-activity__cell:not(.token-activity__cell--future):hover {
+  outline: 1.5px solid var(--color-foreground);
+  outline-offset: 1px;
+}
+
+.token-activity__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  color: var(--color-foreground-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.token-activity__readout {
+  font-variant-numeric: tabular-nums;
+}
+
+.token-activity__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.token-activity__legend .token-activity__cell {
+  width: 0.625rem;
+}
+
+.token-activity__legend .token-activity__cell:first-child {
+  margin-left: 0.375rem;
+}
+
+.token-activity__legend .token-activity__cell:last-child {
+  margin-right: 0.375rem;
+}
+
 
 .timeline-list article > span {
   display: block;
@@ -592,15 +904,14 @@ h3 {
 
 .testimonial-list figure {
   display: grid;
-  grid-template-columns: 2.625rem minmax(0, 1fr);
-  gap: 1rem;
-  align-items: start;
+  gap: 1.25rem;
 }
 
 .avatar-token {
   display: grid;
-  width: 2.625rem;
-  height: 2.625rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
   place-items: center;
   border-radius: var(--radius-full);
   background: linear-gradient(
@@ -636,29 +947,36 @@ img.avatar-token {
   font-weight: var(--font-weight-medium);
 }
 
-.testimonial-content {
-  display: grid;
-  gap: 0.375rem;
-  min-width: 0;
+/* Testimonials: the quote leads in ink, the author signs underneath. The opening quote
+   hangs into the margin so the text edge stays straight. */
+.testimonial-list blockquote {
+  margin: 0;
+  color: var(--color-foreground);
+  font-size: var(--text-lead);
+  line-height: var(--leading-lead);
+  text-indent: -0.42em;
 }
 
 .testimonial-list figcaption {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.28rem;
+  gap: 0.75rem;
   margin: 0;
-  font-size: var(--text-body);
+}
+
+.testimonial-author {
+  display: grid;
+  min-width: 0;
   line-height: var(--leading-caption);
 }
 
-.testimonial-list figcaption span {
-  color: var(--color-foreground-muted);
-  font-weight: var(--font-weight-regular);
+.testimonial-author strong {
+  font-size: var(--text-body);
 }
 
-.testimonial-list blockquote {
-  margin: 0;
+.testimonial-author span {
+  color: var(--color-foreground-muted);
+  font-size: var(--text-caption);
 }
 
 .contact-list {
@@ -765,11 +1083,6 @@ img.avatar-token {
     grid-template-columns: 1fr;
   }
 
-  .service-list article {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-service-heading-copy);
-  }
-
   .tag-cloud {
     grid-template-columns: 1fr;
   }
@@ -796,10 +1109,6 @@ img.avatar-token {
   .contact-list a svg {
     grid-column: 2;
     grid-row: 2;
-  }
-
-  .testimonial-list figure {
-    grid-template-columns: 2.625rem minmax(0, 1fr);
   }
 }
 
@@ -1540,11 +1849,6 @@ img.avatar-token {
     overflow-wrap: anywhere;
   }
 
-  .service-list article {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-service-heading-copy);
-  }
-
   .masonry-grid {
     grid-template-columns: 1fr;
   }
@@ -1632,5 +1936,74 @@ img.avatar-token {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Reveal on scroll (see useReveal.ts). The material is a rack focus: blocks come into focus
+   as they rise into place, titles rise out of a mask, lists arrive one item after another.
+   Everything stays visible unless the script has armed the sidebar. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-armed [data-reveal],
+  .reveal-armed [data-reveal="list"] > * {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(1rem);
+    transition:
+      opacity 700ms var(--motion-easing-out),
+      filter 700ms var(--motion-easing-out),
+      transform 850ms var(--motion-easing-out);
+    transition-delay: calc(min(var(--n, 0), 6) * 80ms);
+  }
+
+  .reveal-armed [data-reveal="list"],
+  .reveal-armed [data-reveal="title"] {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  /* The mask goes on the inner span: a clipped target never counts as intersecting. */
+  .reveal-armed [data-reveal="title"] > span {
+    display: inline-block;
+    clip-path: inset(0 0 100% 0);
+    translate: 0 0.6em;
+    transition:
+      clip-path 800ms var(--motion-easing-out),
+      translate 800ms var(--motion-easing-out);
+  }
+
+  .reveal-armed [data-reveal].is-revealed,
+  .reveal-armed [data-reveal="list"].is-revealed > * {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .reveal-armed [data-reveal="title"].is-revealed > span {
+    clip-path: inset(0 0 0 0);
+    translate: 0 0;
+  }
+
+  /* The token graph fills in as a wave, week by week. */
+  .reveal-armed .claude-card .token-activity__grid .token-activity__cell {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  .reveal-armed .claude-card.is-revealed .token-activity__grid .token-activity__cell {
+    animation: heat-in 520ms var(--motion-easing-out) both;
+    animation-delay: calc(240ms + var(--i, 0) * 3ms);
+  }
+}
+
+@keyframes heat-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
