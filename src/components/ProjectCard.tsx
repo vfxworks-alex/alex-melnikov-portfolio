@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Project } from "../data/projects";
 import { registerPreview } from "./previewPlayback";
 
@@ -68,7 +68,10 @@ export function ProjectCard({ project, index, isSelected, onSelect }: ProjectCar
         aria-pressed={isSelected}
         onClick={onSelect}
       >
-        <div className={`project-media${posterReady ? "" : " is-waiting"}`}>
+        <div
+          className={`project-media${posterReady ? "" : " is-waiting"}`}
+          style={project.mediaRatio ? ({ "--media-ratio": project.mediaRatio } as CSSProperties) : undefined}
+        >
           <img
             className="project-poster"
             src={project.poster}

@@ -14,6 +14,7 @@ import {
   testimonials,
 } from "../data/profile";
 import { ContactIcon } from "./ContactIcon";
+import { PixelAvatar } from "./PixelAvatar";
 import { PixelBorder } from "./PixelBorder";
 import { isPixelIcon, PixelIcon } from "./PixelIcon";
 import { PixelStat } from "./PixelStat";
@@ -193,19 +194,17 @@ function Overview() {
     <>
       <section className="intro-block" aria-label="About Alex">
         <div className="identity-row" data-reveal style={order(0)}>
-          <img
-            className="profile-avatar"
-            src={profile.avatar}
-            alt={profile.name}
-            width="400"
-            height="400"
-          />
+          <PixelAvatar src={profile.avatar} alt={profile.name} />
           <div>
             <h1>
               <ScrambleText text={profile.name} delay={350} />
             </h1>
-            <p className="identity-role">
-              <ScrambleText text={profile.role} delay={700} charMs={26} />
+            <p className="status-line">
+              <span className="status-dot" aria-hidden="true" />
+              <span className="status-line__text">
+                <span>{profile.availability}</span>
+                <span>{profile.timezone}</span>
+              </span>
             </p>
           </div>
         </div>
@@ -220,14 +219,6 @@ function Overview() {
             <ContactIcon name="arrow" className="primary-action__arrow" />
             <PixelBorder idle />
           </a>
-
-          <div className="status-line">
-            <span className="status-dot" aria-hidden="true" />
-            <span className="status-line__text">
-              <span>{profile.availability}</span>
-              <span>{profile.timezone}</span>
-            </span>
-          </div>
         </div>
 
         <div className="stats-panel" data-reveal style={order(3)}>

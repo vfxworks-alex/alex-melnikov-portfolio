@@ -11,6 +11,8 @@ export type Project = {
   previewVideo?: string;
   fullVideo?: string;
   videoAspect?: "wide" | "square" | "portrait";
+  /** Width / height of the clip when it is not exactly 16:9, 1:1 or 9:16. */
+  mediaRatio?: number;
   tabletLate?: boolean;
 };
 
@@ -269,6 +271,7 @@ const baseProjects: Project[] = [
     previewVideo: "/media/videos/fs.mp4",
     fullVideo: "/media/videos/fs-full.mp4",
     videoAspect: "portrait",
+    mediaRatio: 720 / 1560,
   },
   {
     id: "fff",

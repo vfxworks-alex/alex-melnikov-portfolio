@@ -27,6 +27,7 @@ function ProjectMedia({ project, entering }: { project: Project; entering: boole
   return (
     <div
       className={`project-still project-still--${aspect}-video${state}${entering ? " project-still--enter" : ""}`}
+      style={project.mediaRatio ? ({ "--media-ratio": project.mediaRatio } as CSSProperties) : undefined}
       aria-busy={!ready || buffering}
     >
       <img className="project-still__poster" src={project.poster} alt="" decoding="async" />
@@ -165,6 +166,13 @@ export function ProjectOverlay({
       aria-describedby={descriptionId}
       ref={overlayRef}
       style={{ "--dir": direction } as CSSProperties}
+      onClick={(event) => {
+        // A click on the empty backdrop (not the media, text, rail or controls) closes it.
+        const target = event.target as Element;
+        if (!target.closest(".project-still, .project-overlay__text, .project-overlay__bar, .project-overlay__nav")) {
+          onClose();
+        }
+      }}
     >
       <header className="project-overlay__bar">
         <ProjectRail

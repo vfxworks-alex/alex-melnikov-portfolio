@@ -10,7 +10,7 @@ export const profile = {
   location: "Bangkok / Remote · UTC+7",
   avatar: "/media/avatar/alex-melnikov.webp",
   about:
-    "I create product films, interface animation, and graphic-led visual systems for brands, studios, and digital products",
+    "I’m a motion designer and 3D artist making product films and interface animation in After Effects and Cinema 4D. Recent work includes films for Sber and Pixel Point",
   stats: [
     { value: "4+", label: "Years of experience" },
     { value: "10+", label: "Teams trust me with their motion" },
