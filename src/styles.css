@@ -1135,8 +1135,8 @@ img.avatar-token {
   margin-bottom: 1.25rem;
 }
 
-/* Reach out: the email button and the three contact icons sit on one line, the button
-   taking the free width. Below 22rem the icons drop under it. */
+/* Reach out: the email button at its natural width, then the three contact icons on the
+   same line; when the column is too narrow the icons drop under the button. */
 .reachout-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1145,8 +1145,16 @@ img.avatar-token {
 }
 
 .reachout-actions .primary-action {
-  flex: 1 1 10rem;
-  justify-content: center;
+  flex: none;
+  white-space: nowrap;
+}
+
+/* On phones the row cannot hold all four, so the button takes the full width and the
+   icons sit in a row under it. */
+@media (max-width: 30rem) {
+  .reachout-actions .primary-action {
+    flex: 1 0 100%;
+  }
 }
 
 .primary-action__icon {
