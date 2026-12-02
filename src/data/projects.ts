@@ -24,7 +24,7 @@ const series = {
     role: "Motion design, animation, compositing",
     tools: ["After Effects", "Cinema 4D"],
     description:
-      "A showcase film for Sber's Disrupt program, presenting a whole line of AI products through fast interface motion, character moments, and a tightly paced edit",
+      "A showcase film for Sber’s Disrupt program, presenting a whole line of AI products through fast interface motion, character moments, and a tightly paced edit",
     credit:
       "My contribution was created in collaboration with the Sber team. All rights to the video production and design belong to Sber",
     fullVideo: "/media/videos/disrupt-full.mp4",
@@ -112,7 +112,7 @@ const moreProjects: Project[] = [
 const baseProjects: Project[] = [
   {
     id: "final-render",
-    title: "Pixel Point: Flux 2 Explainer",
+    title: "Pixel Point: Flux\u00a02 Explainer",
     category: "Product Explainer",
     role: "Motion design, animation, compositing — studio collaboration",
     tools: ["After Effects"],

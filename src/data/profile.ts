@@ -72,13 +72,13 @@ export const experience = [
   {
     company: "Pixel Point",
     role: "3D Artist & Motion Designer",
-    years: "2025 — Present",
+    years: "2025–Present",
     description: "Creating 3D and motion work for product, brand, and digital experiences",
   },
   {
     company: "MTS Digital",
     role: "Motion Designer",
-    years: "2023 — 2025",
+    years: "2023–2025",
     description: "Designed and animated visual content for digital products and communications",
   },
   {
@@ -94,14 +94,14 @@ export const testimonials = [
     name: "Mark Vassilevskiy",
     role: "CEO, Skale",
     quote:
-      "Really glad to be working with Alex. We've already shipped a couple of projects together, and both came together fast",
+      "Really glad to be working with Alex. We’ve already shipped a couple of projects together, and both came together fast",
     avatar: "/media/avatar/mark-vassilevskiy.png",
   },
   {
     name: "Creative Mints",
     role: "Graphic Designer",
     quote:
-      "Had the pleasure of working with Alex. Everything went smoothly, and I'm really happy with the final outcome",
+      "Had the pleasure of working with Alex. Everything went smoothly, and I’m really happy with the final outcome",
     avatar: "/media/avatar/creative-mints.jpg",
   },
   {
@@ -130,4 +130,4 @@ export const contacts = [
 ];
 
 export const contactIntro =
-  "I'll gladly work on your project as well! Contact me at vfxworks.alex@gmail.com for project inquiries";
+  "I’ll gladly work on your project as well! Contact me at vfxworks.alex@gmail.com for project inquiries";

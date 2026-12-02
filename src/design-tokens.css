@@ -1,4 +1,30 @@
-@import url("https://api.fontshare.com/v2/css?f[]=switzer@300,500,600&display=swap");
+/* Typography
+   Switzer, self-hosted. Three faces: Regular 400 and Medium 500 carry every text role,
+   ExtraBold Italic 800 is only for the stat figures. Nothing is synthesized.
+   One role scale: each role's size, line-height and tracking travel together. */
+@font-face {
+  font-family: "Switzer";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/switzer-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Switzer";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./assets/fonts/switzer-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Switzer";
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+  src: url("./assets/fonts/switzer-800-italic.woff2") format("woff2");
+}
 
 :root {
   color-scheme: light;
@@ -6,35 +32,28 @@
   /* Typography */
   --font-family-sans: "Switzer", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     sans-serif;
-  --font-weight-regular: 300;
-  --font-weight-bold: 500;
-  --font-weight-heading: 600;
-  --font-weight-black: 900;
-  --font-stroke-black: 0.012em;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-stat: 800;
 
-  --font-size-xs: 0.875rem;
-  --font-size-sm: 1rem;
-  --font-size-md: 1.125rem;
-  --font-size-lg: 1.25rem;
-  --font-size-xl: 1.5rem;
-  --font-size-2xl: 2rem;
-  --font-size-profile-name: var(--font-size-xl);
-  --font-size-display: clamp(2.25rem, 10cqi, 3.5rem);
-  --font-size-heading-responsive: clamp(1.5rem, 8vw, 2.25rem);
-  --font-size-display-mobile: clamp(2.25rem, 11vw, 3rem);
+  /* Roles */
+  --text-display: clamp(2.25rem, 10cqi, 3.5rem); /* project title in the overlay */
+  --text-display-mobile: clamp(2rem, 9vw, 2.75rem);
+  --text-title: 1.5rem; /* name, section titles */
+  --text-lead: 1.125rem; /* intro and project lede, h3, stats, contact values */
+  --text-body: 1rem; /* descriptions, quotes, buttons, card captions */
+  --text-caption: 0.875rem; /* dates, labels, credits, footer */
 
-  --line-height-none: 1;
-  --line-height-tight: 1.1;
-  --line-height-snug: 1.3;
-  --line-height-normal: 1.4;
-  --line-height-relaxed: 1.6;
+  --leading-display: 1.1;
+  --leading-title: 1.2;
+  --leading-heading: 1.3;
+  --leading-lead: 1.5;
+  --leading-body: 1.6;
+  --leading-caption: 1.4;
 
-  --letter-spacing-tightest: -0.05em;
-  --letter-spacing-tight: -0.03em;
-  --letter-spacing-section-heading: -0.015em;
-  --letter-spacing-body-open: -0.01em;
-  --letter-spacing-normal: 0;
-  --letter-spacing-wide: 0.06em;
+  --tracking-display: -0.025em;
+  --tracking-title: -0.015em;
+  --tracking-label: 0.05em;
 
   /* Spacing */
   --spacing-section-content: 3.75rem;
