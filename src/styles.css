@@ -140,14 +140,18 @@ b {
 
 .identity-row {
   display: grid;
-  grid-template-columns: 3.5rem minmax(0, 1fr);
-  gap: 0.75rem;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 1rem;
   align-items: center;
 }
 
+.identity-row h1 {
+  font-size: 1.75rem;
+}
+
 .profile-avatar {
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 4.5rem;
+  height: 4.5rem;
   border-radius: var(--radius-full);
   object-fit: cover;
   filter: saturate(1.02) contrast(1.03);
@@ -318,45 +322,17 @@ h3 {
     transform 240ms ease;
 }
 
-.primary-action::before {
+/* Pixel outline effect (PixelBorder.tsx): a canvas that hangs over the control's edge. */
+.pixel-border {
   position: absolute;
-  z-index: 1;
-  inset: calc(-1 * var(--border-action-shine));
-  border-radius: inherit;
-  padding: var(--border-action-shine);
-  background: conic-gradient(
-    from var(--action-shine-angle),
-    var(--color-transparent) 0 68%,
-    var(--color-action-shine-soft) 76%,
-    var(--color-action-shine) 82%,
-    var(--color-action-shine-soft) 88%,
-    var(--color-transparent) 100%
-  );
-  filter: drop-shadow(var(--shadow-action-shine));
-  opacity: 0;
-  content: "";
+  z-index: 2;
   pointer-events: none;
-  -webkit-mask:
-    linear-gradient(var(--color-mask) 0 0) content-box,
-    linear-gradient(var(--color-mask) 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(var(--color-mask) 0 0) content-box,
-    linear-gradient(var(--color-mask) 0 0);
-  mask-composite: exclude;
-  animation: action-border-shine var(--motion-duration-action-shine) linear infinite;
 }
 
 .primary-action:hover {
   background: var(--color-background);
   color: var(--color-foreground);
   transform: translateY(-1px);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .primary-action:hover::before {
-    animation: action-border-shine-hover var(--motion-duration-action-shine-hover) linear both;
-  }
 }
 
 .intro-cta {
@@ -456,10 +432,22 @@ h3 {
 }
 
 .profile-section {
+  position: relative;
   scroll-margin-top: 1rem;
   padding-top: var(--spacing-section-content);
   padding-bottom: var(--spacing-section-content);
-  border-top: 1px solid var(--color-border);
+}
+
+/* The only dividers on the page: one pixel rule between sections. */
+.profile-section::before,
+.stats-panel::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--rule-pixel);
+  content: "";
 }
 
 .profile-section h2 {
@@ -471,8 +459,11 @@ h3 {
 }
 
 .profile-section--services {
-  border-top: 0;
   padding-top: var(--spacing-services-section-top);
+}
+
+.profile-section--services::before {
+  display: none;
 }
 
 .profile-section--stack > h2 {
@@ -498,55 +489,35 @@ h3 {
 .stats-panel {
   position: relative;
   width: 100%;
-  margin: 0.5rem 0 0;
+  margin: 0.75rem 0 0;
   padding: 0 0 var(--spacing-stats-divider);
 }
 
-.stats-panel::before,
 .stats-panel::after {
-  position: absolute;
+  top: auto;
   right: -2.5rem;
-  left: -1.25rem;
-  height: 1px;
-  background: var(--color-border);
-  content: "";
-}
-
-.stats-panel::before {
-  top: 0;
-}
-
-.stats-panel::after {
   bottom: 0;
+  left: -1.25rem;
 }
 
-/* Stats: a 2 by 2 spec sheet. The 1px gap over a border-coloured ground draws the
-   hairlines, so the cross always meets cleanly. */
+/* Stats: a 2 by 2 spec sheet held by spacing alone; the pixel figures carry it. */
 .stats-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
+  gap: 2rem 1.5rem;
   width: 100%;
   margin: 0;
   padding: 0;
-  background: var(--color-border);
 }
 
 .stats-panel .client-slab {
-  margin-top: var(--spacing-stats-logo-top);
+  margin-top: 3rem;
 }
 
 .stats-list div {
   display: grid;
   align-content: start;
-  gap: 0.5rem;
-  padding: 1.25rem 1.25rem 1.375rem 0;
-  background: var(--color-background);
-}
-
-.stats-list div:nth-child(even) {
-  padding-right: 0;
-  padding-left: 1.25rem;
+  gap: 0.625rem;
 }
 
 .stats-list dt {
@@ -1163,6 +1134,24 @@ img.avatar-token {
   margin-left: -0.25rem;
 }
 
+.primary-action--large {
+  min-height: 3.625rem;
+  gap: 0.625rem;
+  padding: 0 1.625rem 0 2rem;
+  font-size: var(--text-lead);
+}
+
+.primary-action__arrow {
+  width: 1.25rem;
+  height: 1.25rem;
+  rotate: 90deg;
+  transition: translate 320ms var(--motion-easing-out);
+}
+
+.primary-action:hover .primary-action__arrow {
+  translate: 0.125rem 0.125rem;
+}
+
 /* Contact icons: round buttons beside the email CTA, with a tooltip from data-tip. */
 .contact-icons {
   display: flex;
@@ -1252,7 +1241,6 @@ img.avatar-token {
     padding-left: 1.25rem;
   }
 
-  .stats-panel::before,
   .stats-panel::after {
     right: -1.25rem;
   }
@@ -1297,6 +1285,7 @@ img.avatar-token {
 }
 
 .sidebar-footer button {
+  position: relative;
   display: inline-flex;
   min-width: 2.8rem;
   height: 2.35rem;
@@ -1372,8 +1361,6 @@ img.avatar-token {
   display: grid;
   grid-template-columns: 5rem minmax(0, 1fr);
   gap: 1rem;
-  border-top: 1px solid var(--color-border);
-  padding-top: 0.85rem;
 }
 
 .project-meta dt {
@@ -1607,36 +1594,6 @@ img.avatar-token {
   initial-value: 0deg;
 }
 
-@keyframes action-border-shine {
-  0%,
-  55% {
-    --action-shine-angle: 0deg;
-    opacity: 0;
-  }
-  62%,
-  90% {
-    opacity: 1;
-  }
-  100% {
-    --action-shine-angle: 360deg;
-    opacity: 0;
-  }
-}
-
-@keyframes action-border-shine-hover {
-  0% {
-    --action-shine-angle: 0deg;
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    --action-shine-angle: 360deg;
-    opacity: 0;
-  }
-}
-
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -1720,7 +1677,11 @@ img.avatar-token {
     min-height: 0;
     overflow: visible;
     padding: 0.55rem;
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 0;
+    background-image: var(--rule-pixel);
+    background-position: bottom;
+    background-repeat: repeat-x;
+    background-size: 100% 2px;
   }
 
   .profile-section {
@@ -1779,11 +1740,6 @@ img.avatar-token {
 @media (prefers-reduced-motion: reduce) {
   .sidebar {
     scroll-behavior: auto;
-  }
-
-  .primary-action::before {
-    animation: none !important;
-    opacity: 0;
   }
 
   .client-marquee {
@@ -2081,6 +2037,7 @@ img.avatar-token {
 /* Round controls */
 .project-overlay__close,
 .project-overlay__nav {
+  position: relative;
   display: grid;
   width: 2.75rem;
   height: 2.75rem;
@@ -2654,7 +2611,3 @@ img.avatar-token {
   }
 }
 
-/* The border shine on the main buttons repaints every frame, so it only runs on screen. */
-[data-live]:not(.is-live) .primary-action::before {
-  animation-play-state: paused;
-}

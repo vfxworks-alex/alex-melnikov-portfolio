@@ -14,6 +14,7 @@ import {
   testimonials,
 } from "../data/profile";
 import { ContactIcon } from "./ContactIcon";
+import { PixelBorder } from "./PixelBorder";
 import { PixelStat } from "./PixelStat";
 import { ScrambleText } from "./ScrambleText";
 import { ServiceIcon } from "./ServiceIcon";
@@ -180,6 +181,7 @@ function CopyEmailButton() {
       data-tip={copied ? "Copied" : "Copy email"}
     >
       <ContactIcon name={copied ? "check" : "copy"} />
+      <PixelBorder />
     </button>
   );
 }
@@ -211,8 +213,10 @@ function Overview() {
         </div>
 
         <div className="intro-cta" data-reveal data-live style={order(2)}>
-          <a className="primary-action" href="#reach-out">
+          <a className="primary-action primary-action--large" href="#reach-out">
             Get in touch
+            <ContactIcon name="arrow" className="primary-action__arrow" />
+            <PixelBorder idle />
           </a>
 
           <div className="status-line">
@@ -344,6 +348,7 @@ function Overview() {
           <a className="primary-action" href={emailHref}>
             <ContactIcon name="email" className="primary-action__icon" />
             Connect via email
+            <PixelBorder idle />
           </a>
           <div className="contact-icons">
             <CopyEmailButton />
@@ -358,6 +363,7 @@ function Overview() {
                 data-tip={contact.value}
               >
                 <ContactIcon name={contact.icon} />
+                <PixelBorder />
               </a>
             ))}
           </div>
@@ -390,6 +396,7 @@ export function Sidebar() {
             <path d="M8 13V3M4 7l4-4 4 4" />
           </svg>
           Top
+          <PixelBorder />
         </button>
       </footer>
     </aside>
