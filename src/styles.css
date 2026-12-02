@@ -352,16 +352,23 @@ h3 {
   outline: none;
 }
 
-/* Pixel outline effect (PixelBorder.tsx): a canvas that hangs over the control's edge. */
+/* Pixel outline effect (PixelBorder.tsx): one canvas over the control's edge for the
+   comets, one under its content for the pixel fill on hover. */
+.pixel-host {
+  isolation: isolate;
+}
+
 .pixel-border {
   position: absolute;
   z-index: 2;
   pointer-events: none;
 }
 
+.pixel-border--fill {
+  z-index: -1;
+}
+
 .primary-action:hover {
-  background: var(--color-background);
-  color: var(--color-foreground);
   transform: translateY(-1px);
 }
 
@@ -1368,8 +1375,6 @@ img.avatar-token {
 
 .contact-icon:hover {
   border-color: var(--color-foreground);
-  background: var(--color-foreground);
-  color: var(--color-background);
 }
 
 .contact-icon:hover::after,
@@ -2294,8 +2299,6 @@ img.avatar-token {
   .project-overlay__close:hover,
   .project-overlay__nav:hover {
     border-color: var(--color-foreground);
-    background: var(--color-foreground);
-    color: var(--color-background);
   }
 
   .project-overlay__close:hover svg {
@@ -2692,8 +2695,6 @@ img.avatar-token {
 @media (hover: hover) and (pointer: fine) {
   .theme-toggle:hover {
     border-color: var(--color-foreground);
-    background: var(--color-foreground);
-    color: var(--color-background);
   }
 }
 

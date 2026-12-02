@@ -5,6 +5,8 @@ import { useEffect, useRef } from "react";
 // - On pointer enter, two pixel comets run from the entry point around both sides and meet
 //   on the far side, throwing off sparks.
 // - With `idle`, a single comet laps the outline every few seconds while it is on screen.
+// - On hover the control also fills with a pixel mosaic (a second canvas under its content)
+//   that spreads from the pointer and dissolves again on leave. It replaces colour flips.
 // The canvas only animates while something is moving, and stays blank under reduced motion.
 
 const CELL = 3; // px per pixel, roughly
@@ -41,14 +43,22 @@ function outline(w: number, h: number, r: number) {
 
 export function PixelBorder({ idle = false }: { idle?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fillRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    const fillCanvas = fillRef.current;
     const host = canvas?.parentElement;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !host || !ctx) return;
+    const fctx = fillCanvas?.getContext("2d");
+    if (!canvas || !fillCanvas || !host || !ctx || !fctx) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    host.classList.add("pixel-host");
 
+    let fillCells: { x: number; y: number; alpha: number; at: number }[] = [];
+    let fillOn = false;
+    let fillChangedAt = 0;
+    let fillLast = 0; // when the last cell switches
     let cells: { x: number; y: number; nx: number; ny: number }[] = [];
     let width = 0;
     let height = 0;
@@ -87,7 +97,34 @@ export function PixelBorder({ idle = false }: { idle?: boolean }) {
         cells.push({ x: px, y: py, nx: dx / width / d, ny: dy / height / d });
       }
 
+      // Mosaic cells inside the rounded shape, one grid step in from the edge.
+      fillCells = [];
+      const cols = Math.round(width / cellW);
+      const rows = Math.round(height / cellH);
+      const inside = (x: number, y: number) => {
+        const cx = Math.min(Math.max(x, radius), width - radius);
+        const cy = Math.min(Math.max(y, radius), height - radius);
+        return Math.hypot(x - cx, y - cy) <= radius - 1.5;
+      };
+      for (let gy = 0; gy < rows; gy += 1) {
+        for (let gx = 0; gx < cols; gx += 1) {
+          const x = (gx + 0.5) * cellW;
+          const y = (gy + 0.5) * cellH;
+          if (x < 1.5 || y < 1.5 || x > width - 1.5 || y > height - 1.5 || !inside(x, y)) continue;
+          fillCells.push({ x, y, alpha: 0.45 + Math.random() * 0.55, at: 0 });
+        }
+      }
+
       const dpr = Math.min(2, window.devicePixelRatio || 1);
+      for (const c of [fillCanvas]) {
+        c.width = Math.round((width + PAD * 2) * dpr);
+        c.height = Math.round((height + PAD * 2) * dpr);
+        c.style.width = `${width + PAD * 2}px`;
+        c.style.height = `${height + PAD * 2}px`;
+        c.style.left = `${-PAD - host.clientLeft}px`;
+        c.style.top = `${-PAD - host.clientTop}px`;
+      }
+      fctx.setTransform(dpr, 0, 0, dpr, PAD * dpr, PAD * dpr);
       canvas.width = Math.round((width + PAD * 2) * dpr);
       canvas.height = Math.round((height + PAD * 2) * dpr);
       canvas.style.width = `${width + PAD * 2}px`;
@@ -103,6 +140,21 @@ export function PixelBorder({ idle = false }: { idle?: boolean }) {
         accent: root.getPropertyValue("--color-accent").trim() || "#ca3f2f",
         ink: root.getPropertyValue("--color-foreground").trim() || "#111111",
       };
+    };
+
+    // Pixel fill in the host's own text colour, faint enough to keep the label readable.
+    const drawFill = (now: number) => {
+      fctx.clearRect(-PAD, -PAD, width + PAD * 2, height + PAD * 2);
+      const t = now - fillChangedAt;
+      const rgb = getComputedStyle(host).color.match(/[\d.]+/g) ?? ["127", "127", "127"];
+      const size = Math.min(cellW, cellH) - 0.7;
+      for (const c of fillCells) {
+        const shown = fillOn ? t >= c.at : t < c.at;
+        if (!shown) continue;
+        fctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${(0.16 * c.alpha).toFixed(3)})`;
+        fctx.fillRect(c.x - size / 2, c.y - size / 2, size, size);
+      }
+      return t <= fillLast;
     };
 
     const draw = () => {
@@ -175,7 +227,8 @@ export function PixelBorder({ idle = false }: { idle?: boolean }) {
       }
 
       draw();
-      frame = comets.length || sparks.length ? requestAnimationFrame(tick) : 0;
+      const filling = drawFill(now);
+      frame = comets.length || sparks.length || filling ? requestAnimationFrame(tick) : 0;
       if (!frame) {
         last = 0;
         ctx.clearRect(-PAD, -PAD, width + PAD * 2, height + PAD * 2);
@@ -209,6 +262,14 @@ export function PixelBorder({ idle = false }: { idle?: boolean }) {
       const speed = half / 0.55; // both comets meet on the far side in ~0.55s
       comets.length = 0;
       comets.push({ pos: nearest, dir: 1, speed, left: half }, { pos: nearest, dir: -1, speed, left: half });
+
+      fillLast = 0;
+      for (const c of fillCells) {
+        c.at = Math.hypot(c.x - px, c.y - py) * 2.2 + Math.random() * 70;
+        fillLast = Math.max(fillLast, c.at);
+      }
+      fillOn = true;
+      fillChangedAt = performance.now();
       for (let b = 0; b < 6; b += 1) spark(cells[nearest], 1.3);
       start();
     };
@@ -220,10 +281,23 @@ export function PixelBorder({ idle = false }: { idle?: boolean }) {
       }
     };
 
+    const onLeave = () => {
+      if (!fillOn) return;
+      fillLast = 0;
+      for (const c of fillCells) {
+        c.at = Math.random() * 160;
+        fillLast = Math.max(fillLast, c.at);
+      }
+      fillOn = false;
+      fillChangedAt = performance.now();
+      start();
+    };
+
     build();
     const resize = new ResizeObserver(build);
     resize.observe(host);
     host.addEventListener("pointerenter", onEnter);
+    host.addEventListener("pointerleave", onLeave);
 
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -237,8 +311,15 @@ export function PixelBorder({ idle = false }: { idle?: boolean }) {
       resize.disconnect();
       observer.disconnect();
       host.removeEventListener("pointerenter", onEnter);
+      host.removeEventListener("pointerleave", onLeave);
+      host.classList.remove("pixel-host");
     };
   }, [idle]);
 
-  return <canvas className="pixel-border" ref={canvasRef} aria-hidden="true" />;
+  return (
+    <>
+      <canvas className="pixel-border pixel-border--fill" ref={fillRef} aria-hidden="true" />
+      <canvas className="pixel-border" ref={canvasRef} aria-hidden="true" />
+    </>
+  );
 }
