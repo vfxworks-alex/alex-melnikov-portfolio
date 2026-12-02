@@ -2153,7 +2153,7 @@ img.avatar-token {
 }
 
 .rail-card[aria-current="true"] .rail-card__face {
-  outline: 1.5px solid var(--color-foreground);
+  outline: 1px solid var(--color-foreground);
   outline-offset: 3px;
   filter: none;
 }
