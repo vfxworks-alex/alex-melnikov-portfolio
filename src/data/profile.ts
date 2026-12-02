@@ -9,6 +9,8 @@ export const profile = {
   phone: "+1 929 555 0184",
   location: "Bangkok / Remote · UTC+7",
   avatar: "/media/avatar/alex-melnikov.webp",
+  avatarVideo: "/media/avatar/alex-melnikov-loop.mp4",
+  avatarPoster: "/media/avatar/alex-melnikov-loop-poster.webp",
   about:
     "Motion designer and 3D artist making product films and UI animation for teams like Sber and Pixel Point",
   stats: [

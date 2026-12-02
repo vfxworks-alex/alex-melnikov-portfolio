@@ -270,7 +270,12 @@ function Overview() {
     <>
       <section className="intro-block" aria-label="About Alex">
         <div className="identity-row" data-reveal style={order(0)}>
-          <PixelAvatar src={profile.avatar} alt={profile.name} />
+          <PixelAvatar
+            src={profile.avatar}
+            alt={profile.name}
+            video={profile.avatarVideo}
+            poster={profile.avatarPoster}
+          />
           <div>
             <h1>
               <ScrambleText text={profile.name} delay={350} />

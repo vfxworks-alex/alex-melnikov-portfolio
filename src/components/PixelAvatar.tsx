@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 
 // Profile photo that crumbles into pixels on hover: the photo turns into a mosaic, the
 // pixels scatter outward in a wave from the pointer and float there, then fly back and
@@ -21,9 +21,21 @@ type Cell = {
   phase: number;
 };
 
-export function PixelAvatar({ src, alt }: { src: string; alt: string }) {
+// With `video`, the avatar is a looping clip in a rounded square; the mosaic is sampled
+// from whatever frame is showing when the pointer comes in.
+export function PixelAvatar({
+  src,
+  alt,
+  video,
+  poster,
+}: {
+  src: string;
+  alt: string;
+  video?: string;
+  poster?: string;
+}) {
   const wrapRef = useRef<HTMLSpanElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
+  const imgRef = useRef<HTMLImageElement | HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -32,6 +44,7 @@ export function PixelAvatar({ src, alt }: { src: string; alt: string }) {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     if (!wrap || !img || !canvas || !ctx) return;
+    const isVideo = img instanceof HTMLVideoElement;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -45,7 +58,10 @@ export function PixelAvatar({ src, alt }: { src: string; alt: string }) {
 
     const build = () => {
       size = wrap.getBoundingClientRect().width;
-      if (!size || !img.complete || !img.naturalWidth) return false;
+      const mw = img instanceof HTMLVideoElement ? img.videoWidth : img.naturalWidth;
+      const mh = img instanceof HTMLVideoElement ? img.videoHeight : img.naturalHeight;
+      const ready = img instanceof HTMLVideoElement ? img.readyState >= 2 : img.complete;
+      if (!size || !mw || !ready) return false;
       GRID = Math.max(8, Math.round(size / CELL));
       cell = size / GRID;
 
@@ -55,17 +71,25 @@ export function PixelAvatar({ src, alt }: { src: string; alt: string }) {
       const p = probe.getContext("2d", { willReadFrequently: true });
       if (!p) return false;
       // Same crop as object-fit: cover on a square.
-      const s = Math.min(img.naturalWidth, img.naturalHeight);
-      p.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, GRID, GRID);
+      const s = Math.min(mw, mh);
+      p.drawImage(img, (mw - s) / 2, (mh - s) / 2, s, s, 0, 0, GRID, GRID);
       const data = p.getImageData(0, 0, GRID, GRID).data;
 
+      // Shape of the avatar: a circle for the photo, a rounded square for the video
+      // (corner radius read from CSS so the mosaic matches it).
+      const radiusPx = isVideo ? parseFloat(getComputedStyle(img).borderTopLeftRadius) || 0 : 0;
+      const rc = (radiusPx / size) * GRID;
+      const inside = (x: number, y: number) => {
+        if (!isVideo) return Math.hypot(x - GRID / 2, y - GRID / 2) <= GRID / 2;
+        const cx = Math.min(Math.max(x, rc), GRID - rc);
+        const cy = Math.min(Math.max(y, rc), GRID - rc);
+        return Math.hypot(x - cx, y - cy) <= rc;
+      };
+
       cells = [];
-      const r = GRID / 2;
       for (let gy = 0; gy < GRID; gy += 1) {
         for (let gx = 0; gx < GRID; gx += 1) {
-          const dx = gx + 0.5 - r;
-          const dy = gy + 0.5 - r;
-          if (Math.hypot(dx, dy) > r) continue; // the photo is a circle
+          if (!inside(gx + 0.5, gy + 0.5)) continue;
           const i = (gy * GRID + gx) * 4;
           const hx = gx * cell;
           const hy = gy * cell;
@@ -136,7 +160,8 @@ export function PixelAvatar({ src, alt }: { src: string; alt: string }) {
 
     const onEnter = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
-      if (!cells.length && !build()) return;
+      // A video changes frame to frame, so resample it on every hover.
+      if ((isVideo || !cells.length) && !build()) return;
       const rect = wrap.getBoundingClientRect();
       const px = event.clientX - rect.left;
       const py = event.clientY - rect.top;
@@ -181,11 +206,28 @@ export function PixelAvatar({ src, alt }: { src: string; alt: string }) {
       wrap.removeEventListener("pointerenter", onEnter);
       wrap.removeEventListener("pointerleave", onLeave);
     };
-  }, [src]);
+  }, [src, video]);
 
   return (
     <span className="pixel-avatar" ref={wrapRef}>
-      <img className="profile-avatar" src={src} alt={alt} width="400" height="400" ref={imgRef} />
+      {video ? (
+        <video
+          className="profile-avatar profile-avatar--video"
+          src={video}
+          poster={poster ?? src}
+          width="256"
+          height="256"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-label={alt}
+          ref={imgRef as RefObject<HTMLVideoElement>}
+        />
+      ) : (
+        <img className="profile-avatar" src={src} alt={alt} width="400" height="400" ref={imgRef as RefObject<HTMLImageElement>} />
+      )}
       {/* 0×0 until the effect sizes it, so it never sticks out on touch screens. */}
       <canvas className="pixel-avatar__canvas" ref={canvasRef} width={0} height={0} aria-hidden="true" />
     </span>
