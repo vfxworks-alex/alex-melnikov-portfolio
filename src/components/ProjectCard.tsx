@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Project } from "../data/projects";
 import { registerPreview } from "./previewPlayback";
 
@@ -12,6 +12,7 @@ type ProjectCardProps = {
 export function ProjectCard({ project, index, isSelected, onSelect }: ProjectCardProps) {
   const cardRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [posterReady, setPosterReady] = useState(false);
 
   useEffect(() => {
     const card = cardRef.current;
@@ -67,12 +68,21 @@ export function ProjectCard({ project, index, isSelected, onSelect }: ProjectCar
         aria-pressed={isSelected}
         onClick={onSelect}
       >
-        <div className="project-media">
-          <span
+        <div className={`project-media${posterReady ? "" : " is-waiting"}`}>
+          <img
             className="project-poster"
-            aria-hidden="true"
-            style={{ backgroundImage: `url(${project.poster})` }}
+            src={project.poster}
+            alt=""
+            loading={index < 4 ? "eager" : "lazy"}
+            fetchPriority={index < 2 ? "high" : undefined}
+            decoding="async"
+            onLoad={() => setPosterReady(true)}
+            onError={() => setPosterReady(true)}
           />
+          <span className="ball-loader" aria-hidden="true">
+            <span className="ball-loader__ball" />
+            <span className="ball-loader__shadow" />
+          </span>
           {project.previewVideo ? (
             <video
               ref={videoRef}

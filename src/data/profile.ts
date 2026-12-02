@@ -8,7 +8,7 @@ export const profile = {
   email: "vfxworks.alex@gmail.com",
   phone: "+1 929 555 0184",
   location: "Bangkok / Remote · UTC+7",
-  avatar: "/media/avatar/alex-melnikov.jpg",
+  avatar: "/media/avatar/alex-melnikov.webp",
   about:
     "I create product films, interface animation, and graphic-led visual systems for brands, studios, and digital products",
   stats: [

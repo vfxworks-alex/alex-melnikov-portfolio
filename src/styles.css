@@ -1407,8 +1407,8 @@ img.avatar-token {
 
 .project-poster {
   z-index: 0;
-  background-position: center;
-  background-size: cover;
+  display: block;
+  object-fit: cover;
   filter: grayscale(1) contrast(1.08);
   transform: scale(1.01);
   transition:
@@ -2287,11 +2287,12 @@ img.avatar-token {
     animation: skeleton-sweep 1.4s ease-in-out infinite;
   }
 
-  .ball-loader__ball {
+  /* Only a visible loader animates; hidden ones in every grid card stay still. */
+  :is(.is-loading, .is-buffering, .is-waiting) > .ball-loader .ball-loader__ball {
     animation: ball-bounce 760ms infinite;
   }
 
-  .ball-loader__shadow {
+  :is(.is-loading, .is-buffering, .is-waiting) > .ball-loader .ball-loader__shadow {
     animation: ball-shadow 760ms infinite;
   }
 
@@ -2414,6 +2415,19 @@ img.avatar-token {
     --bar-height: 5.25rem;
   }
 
+  .project-overlay__content {
+    padding: calc(var(--bar-height) + 1rem) 1.25rem 3rem;
+  }
+
+  /* On phones the rail is the navigation; side arrows would sit on the text. */
+  .project-overlay__nav {
+    display: none;
+  }
+
+  .project-still--portrait-video {
+    height: min(calc(100dvh - var(--bar-height) - 6rem), 40rem);
+  }
+
   .rail-card {
     width: 6rem;
   }
@@ -2522,4 +2536,53 @@ img.avatar-token {
 :root.theme-switching::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* Grid skeleton: until a card's poster arrives, a light band sweeps across it and the
+   bouncing ball holds the spot. */
+.project-media .ball-loader {
+  z-index: 2;
+}
+
+.project-media .ball-loader__shadow {
+  background: var(--color-border-strong);
+}
+
+.project-media.is-waiting .ball-loader {
+  opacity: 1;
+}
+
+.project-media.is-waiting video {
+  opacity: 0;
+}
+
+.project-media::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklab, var(--color-background) 55%, transparent) 50%,
+    transparent 70%
+  );
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-100%);
+}
+
+.project-media.is-waiting::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-media.is-waiting::after {
+    animation: skeleton-sweep 1.4s ease-in-out infinite;
+  }
+}
+
+/* The border shine on the main buttons repaints every frame, so it only runs on screen. */
+[data-live]:not(.is-live) :is(.primary-action, .contact-icon)::before {
+  animation-play-state: paused;
 }

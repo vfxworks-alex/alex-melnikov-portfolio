@@ -138,7 +138,7 @@ function Overview() {
           <p className="about-copy">{profile.about}</p>
         </div>
 
-        <div className="intro-cta" data-reveal style={order(2)}>
+        <div className="intro-cta" data-reveal data-live style={order(2)}>
           <a className="primary-action" href="#reach-out">
             Get in touch
           </a>
@@ -248,7 +248,7 @@ function Overview() {
         <p className="reachout-copy" data-reveal>
           {contactIntro}
         </p>
-        <div className="reachout-actions" data-reveal style={order(1)}>
+        <div className="reachout-actions" data-reveal data-live style={order(1)}>
           <a className="primary-action" href={emailHref}>
             <ContactIcon name="email" className="primary-action__icon" />
             Connect via email

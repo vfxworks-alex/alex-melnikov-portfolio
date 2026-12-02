@@ -1,4 +1,4 @@
-// Shared playback for the grid previews. Previews near the visible area load, visible ones
+// Shared playback for the grid previews. Previews within half a screen of the visible area load, visible ones
 // play, and previews far away are unloaded so the browser never runs dozens of players at
 // once. A watchdog checks the visible previews every second and restarts any that stopped
 // or froze, since some browsers silently drop play() calls or stall a decoder.
@@ -139,7 +139,7 @@ function connectObservers() {
         }
       });
     },
-    { root, rootMargin: "100% 0px" },
+    { root, rootMargin: "50% 0px" },
   );
 
   visibleObserver = new IntersectionObserver(
