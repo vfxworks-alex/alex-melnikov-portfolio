@@ -186,7 +186,8 @@ export function PixelAvatar({ src, alt }: { src: string; alt: string }) {
   return (
     <span className="pixel-avatar" ref={wrapRef}>
       <img className="profile-avatar" src={src} alt={alt} width="400" height="400" ref={imgRef} />
-      <canvas className="pixel-avatar__canvas" ref={canvasRef} aria-hidden="true" />
+      {/* 0×0 until the effect sizes it, so it never sticks out on touch screens. */}
+      <canvas className="pixel-avatar__canvas" ref={canvasRef} width={0} height={0} aria-hidden="true" />
     </span>
   );
 }

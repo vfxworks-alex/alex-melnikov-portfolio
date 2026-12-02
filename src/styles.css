@@ -1533,13 +1533,19 @@ img.avatar-token {
   line-height: var(--leading-body);
 }
 
+/* Shown only on phones, above the swipe row. */
+.work-heading {
+  display: none;
+}
+
 .masonry-grid {
   display: grid;
-  /* The right column is a few percent wider so it ends level with the two left columns
-     (wide cards plus portraits on the left, one portrait plus five squares on the right).
-     Without it the full-width scenes below would start under a hole in one column. */
+  /* The right column is a few percent narrower so it ends level with the two left columns
+     (wide cards plus two portraits each on the left; 4roll, which is taller than 9:16,
+     plus five squares on the right). Without it the full-width scenes below would start
+     under a hole in one column. The order is in projects.ts. */
   grid-template-columns:
-    repeat(2, calc((100% - 2.10143 * var(--spacing-work-grid)) / 3.02254))
+    repeat(2, calc((100% - 2.09593 * var(--spacing-work-grid)) / 2.96705))
     minmax(0, 1fr);
   grid-auto-rows: 1px;
   grid-auto-flow: dense;
@@ -1780,9 +1786,10 @@ img.avatar-token {
   }
 
   .masonry-grid {
-    /* Four portraits on the left, one portrait plus five squares on the right. */
+    /* 4roll plus five squares on the left, four portraits on the right; the left column is
+       drawn slightly narrower so both end level. */
     grid-template-columns:
-      calc((100% - 0.70492 * var(--spacing-work-grid)) / 2.04918)
+      calc((100% - 1.28125 * var(--spacing-work-grid)) / 2.00781)
       minmax(0, 1fr);
   }
 
@@ -1808,7 +1815,11 @@ img.avatar-token {
     max-width: 100vw;
     height: auto;
     min-height: 100dvh;
-    overflow: visible;
+    /* The page scrolls as one column. Clip sideways overflow so nothing can widen it and
+       let the page pan left and right on a phone; clip, unlike hidden, keeps it from
+       becoming a scroll container. */
+    overflow-x: clip;
+    overflow-y: visible;
   }
 
   .sidebar {
@@ -1827,7 +1838,9 @@ img.avatar-token {
     height: auto;
     min-height: 0;
     overflow: visible;
-    padding: 0.55rem;
+    /* Less room below: the row is as tall as its tallest card, so wide cards already have
+       some space under them. */
+    padding: var(--spacing-section-content) 0 2.5rem;
     border-bottom: 0;
     background-image: var(--rule-pixel);
     background-position: bottom;
@@ -1852,17 +1865,75 @@ img.avatar-token {
     overflow-wrap: anywhere;
   }
 
-  .masonry-grid {
-    grid-template-columns: 1fr;
+  /* Works: one row you swipe sideways instead of a long column, so the profile sections
+     are a short scroll away. Each card keeps its own shape. Wide films are the widest (the
+     next card peeks in at the edge to show the row goes on), squares are a little smaller,
+     and portraits are capped at 1.1× the unit in height so they do not make the whole row
+     tall and leave gaps around the wide cards. */
+  .work-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    padding-inline: 1.25rem;
   }
 
-  .project-card--size-wide {
+  .work-heading__count {
+    color: var(--color-foreground-muted);
+  }
+
+  .masonry-grid {
+    --strip-unit: min(61vw, 15rem);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    padding-inline: 1.25rem 0;
+    scrollbar-width: none;
+  }
+
+  .masonry-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Trailing space after the last card. Padding at the end of a scrolling row is dropped
+     by some browsers, so a spacer stands in for it (gap + spacer = 1.25rem). */
+  .masonry-grid::after {
+    flex: none;
+    width: 0.625rem;
+    height: 1px;
+    content: "";
+  }
+
+  .project-card,
+  .project-card--size-wide,
+  .project-card--size-full {
+    flex: none;
     grid-column: auto;
+    width: var(--strip-unit);
+    align-self: flex-start;
+    padding-bottom: 0;
+    scroll-snap-align: start;
+  }
+
+  .project-card--aspect-wide {
+    width: calc(var(--strip-unit) * 4 / 3);
+  }
+
+  .project-card--aspect-portrait {
+    width: calc(var(--strip-unit) * 1.1 * var(--media-ratio, 0.5625));
   }
 
   .project-caption {
     display: grid;
     align-items: start;
+    gap: 0.15rem;
+    /* Caption size, so titles fit the narrow portrait cards in the swipe row. */
+    font-size: var(--text-caption);
   }
 
   .project-overlay h2 {
@@ -1877,6 +1948,7 @@ img.avatar-token {
 
   .project-caption span:last-child {
     max-width: none;
+    font-size: var(--text-caption);
     text-align: left;
   }
 }

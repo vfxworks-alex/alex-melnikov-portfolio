@@ -32,13 +32,13 @@ const series = {
     fullVideo: "/media/videos/disrupt-full.mp4",
   },
   pit: {
-    client: "Scale Pit",
+    client: "Skale Pit",
     role: "Design, 3D, animation, compositing",
     tools: ["After Effects", "Cinema 4D"],
     description:
       "A launch film for Pit Studio, combining glossy glass 3D forms, kinetic typography, and product UI into one confident enterprise story",
     credit:
-      "My contribution was created in collaboration with the Scale team. All rights to the video production and design belong to Scale",
+      "My contribution was created in collaboration with the Skale team. All rights to the video production and design belong to Skale",
     fullVideo: "/media/videos/pit-full.mp4",
   },
   wellspin: {
@@ -105,12 +105,13 @@ const moreProjects: Project[] = [
   scene("dawn-palette", "dawn", "Palette", "Motion System", 2.975),
 ];
 
-// The order is tuned so the three grid columns end level before the full-width scenes
-// start: the wide cards stack on the left, one portrait and all the squares fill the
-// right column, and the remaining portraits sit under the wide cards. The right column
-// is drawn slightly wider in CSS to close the last few pixels. In the two-column tablet
-// layout, cards marked tabletLate move after the other main cards so the two columns end
-// level there too.
+// The order is tuned so the grid columns end level before the full-width scenes start.
+// Desktop, three columns: the wide cards stack over the two left columns with two portraits
+// under each, and 4roll (a little taller than 9:16) plus all five squares fill the right
+// column, which CSS draws slightly narrower to close the gap. Tablet, two columns: cards
+// marked tabletLate move after the others, which leaves 4roll and the squares on the left
+// and the four portraits on the right. The column widths in styles.css are worked out from
+// this order, so moving a card or changing its shape means working them out again.
 const baseProjects: Project[] = [
   {
     id: "final-render",
@@ -130,14 +131,14 @@ const baseProjects: Project[] = [
   },
   {
     id: "comp-4",
-    title: "Scale: Cortex",
+    title: "Skale: Cortex",
     category: "Product Explainer",
     role: "Design, animation, compositing",
     tools: ["After Effects"],
     description:
-      "A product explainer for Scale Cortex, built around clear visual storytelling, controlled pacing, and a precise motion language",
+      "A product explainer for Skale Cortex, built around clear visual storytelling, controlled pacing, and a precise motion language",
     credit:
-      "My contribution was created in collaboration with the Scale team. All rights to the video production and design belong to Scale",
+      "My contribution was created in collaboration with the Skale team. All rights to the video production and design belong to Skale",
     size: "wide",
     poster: "/media/posters/projects/comp-4.webp",
     previewVideo: "/media/videos/comp-4-preview.mp4",
@@ -159,18 +160,19 @@ const baseProjects: Project[] = [
     videoAspect: "wide",
   },
   {
-    id: "keyboard",
-    title: "Keyboard",
-    category: "Product Animation",
-    role: "3D animation, compositing",
-    tools: ["After Effects", "Cinema 4D"],
+    id: "fs",
+    title: "4roll",
+    category: "Motion Identity",
+    role: "Direction, animation",
+    tools: ["After Effects"],
     description:
-      "A hardware-focused loop with macro surfaces, key travel, and rhythmic timing designed for an immediate visual impact",
+      "A short identity sequence shaped for fast recognition, sharp transitions, and repeat viewing",
     size: "tall",
-    poster: "/media/posters/projects/video-frames/keyboard.webp",
-    previewVideo: "/media/videos/keyboard.mp4",
-    fullVideo: "/media/videos/keyboard-full.mp4",
+    poster: "/media/posters/projects/video-frames/fs.webp",
+    previewVideo: "/media/videos/fs.mp4",
+    fullVideo: "/media/videos/fs-full.mp4",
     videoAspect: "portrait",
+    mediaRatio: 720 / 1560,
   },
   {
     id: "camera",
@@ -185,6 +187,7 @@ const baseProjects: Project[] = [
     previewVideo: "/media/videos/camera.mp4",
     fullVideo: "/media/videos/camera-full.mp4",
     videoAspect: "square",
+    tabletLate: true,
   },
   {
     id: "button",
@@ -199,6 +202,7 @@ const baseProjects: Project[] = [
     previewVideo: "/media/videos/button.mp4",
     fullVideo: "/media/videos/button-full.mp4",
     videoAspect: "square",
+    tabletLate: true,
   },
   {
     id: "stash",
@@ -241,7 +245,6 @@ const baseProjects: Project[] = [
     previewVideo: "/media/videos/blue.mp4",
     fullVideo: "/media/videos/blue-full.mp4",
     videoAspect: "square",
-    tabletLate: true,
   },
   {
     id: "zjglka",
@@ -256,22 +259,6 @@ const baseProjects: Project[] = [
     previewVideo: "/media/videos/zjglka.mp4",
     fullVideo: "/media/videos/zjglka-full.mp4",
     videoAspect: "square",
-    tabletLate: true,
-  },
-  {
-    id: "fs",
-    title: "4roll",
-    category: "Motion Identity",
-    role: "Direction, animation",
-    tools: ["After Effects"],
-    description:
-      "A short identity sequence shaped for fast recognition, sharp transitions, and repeat viewing",
-    size: "tall",
-    poster: "/media/posters/projects/video-frames/fs.webp",
-    previewVideo: "/media/videos/fs.mp4",
-    fullVideo: "/media/videos/fs-full.mp4",
-    videoAspect: "portrait",
-    mediaRatio: 720 / 1560,
   },
   {
     id: "fff",
@@ -287,6 +274,20 @@ const baseProjects: Project[] = [
     fullVideo: "/media/videos/fff-full.mp4",
     videoAspect: "portrait",
     tabletLate: true,
+  },
+  {
+    id: "keyboard",
+    title: "Keyboard",
+    category: "Product Animation",
+    role: "3D animation, compositing",
+    tools: ["After Effects", "Cinema 4D"],
+    description:
+      "A hardware-focused loop with macro surfaces, key travel, and rhythmic timing designed for an immediate visual impact",
+    size: "tall",
+    poster: "/media/posters/projects/video-frames/keyboard.webp",
+    previewVideo: "/media/videos/keyboard.mp4",
+    fullVideo: "/media/videos/keyboard-full.mp4",
+    videoAspect: "portrait",
   },
   {
     id: "all-widgets",

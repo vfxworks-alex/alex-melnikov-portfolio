@@ -16,6 +16,7 @@ const CHECK_INTERVAL_MS = 1000;
 const FROZEN_WITH_DATA_LIMIT = 3;
 // A preview that is not downloading and has no data gets a little longer before a reload.
 const FROZEN_WITHOUT_DATA_LIMIT = 5;
+const VISIBLE_THRESHOLDS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 
 const previews = new Map<Element, Preview>();
 let scrollRoot: Element | null | undefined;
@@ -157,7 +158,12 @@ function connectObservers() {
           return;
         }
 
-        preview.visible = entry.isIntersecting;
+        // In the phone swipe row a card can be cut off by the row's edge; it plays only once
+        // at least half of its width is in view, so the sliver of the next card stays still.
+        // Cards in the grids are never cut sideways, so there this is always true.
+        const { width } = entry.boundingClientRect;
+        const shownAcross = width > 0 ? entry.intersectionRect.width / width : 0;
+        preview.visible = entry.isIntersecting && shownAcross >= 0.5;
 
         if (preview.visible) {
           play(preview);
@@ -167,8 +173,13 @@ function connectObservers() {
       });
     },
     // Phones and small screens play only the previews in the middle band of the screen, so
-    // one or two decoders run at a time; larger screens play everything in view.
-    { root, rootMargin: compactPlayback() ? "-22% 0px -22% 0px" : "80px 0px" },
+    // one or two decoders run at a time; larger screens play everything in view. The
+    // thresholds re-check a card each time a tenth more or less of it shows.
+    {
+      root,
+      rootMargin: compactPlayback() ? "-22% 0px -22% 0px" : "80px 0px",
+      threshold: VISIBLE_THRESHOLDS,
+    },
   );
 
   previews.forEach((_, card) => {

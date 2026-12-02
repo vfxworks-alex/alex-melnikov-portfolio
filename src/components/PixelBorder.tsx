@@ -327,10 +327,13 @@ export function PixelBorder({ idle = false }: { idle?: boolean }) {
     };
   }, [idle]);
 
+  // The canvases start empty (0×0) and get their size on first use. A canvas without size
+  // attributes is 300×150, which would stick out of small controls and, on touch screens
+  // where the effect never runs, widen the page so it pans sideways.
   return (
     <>
-      <canvas className="pixel-border pixel-border--fill" ref={fillRef} aria-hidden="true" />
-      <canvas className="pixel-border" ref={canvasRef} aria-hidden="true" />
+      <canvas className="pixel-border pixel-border--fill" ref={fillRef} width={0} height={0} aria-hidden="true" />
+      <canvas className="pixel-border" ref={canvasRef} width={0} height={0} aria-hidden="true" />
     </>
   );
 }

@@ -3,11 +3,12 @@ import { smallPosterFor, type Project } from "../data/projects";
 import { registerPreview } from "./previewPlayback";
 
 // Rendered width of each card size, so the browser picks the small poster where it fits.
+// On phones the cards sit in a swipe row and are at most about 20rem wide (see styles.css).
 const POSTER_SIZES: Record<Project["size"], string> = {
-  standard: "(max-width: 780px) 100vw, 24vw",
-  tall: "(max-width: 780px) 100vw, 24vw",
-  wide: "(max-width: 780px) 100vw, 48vw",
-  full: "(max-width: 780px) 100vw, 72vw",
+  standard: "(max-width: 780px) 15rem, 24vw",
+  tall: "(max-width: 780px) 11.25rem, 24vw",
+  wide: "(max-width: 780px) 20rem, 48vw",
+  full: "(max-width: 780px) 20rem, 72vw",
 };
 
 type ProjectCardProps = {
@@ -67,7 +68,11 @@ export function ProjectCard({ project, index, isSelected, onSelect }: ProjectCar
       ref={cardRef}
       data-project-id={project.id}
       className={`project-card project-card--size-${project.size} project-card--aspect-${project.videoAspect ?? "square"}${project.tabletLate ? " project-card--tablet-late" : ""}${isSelected ? " is-selected" : ""}`}
-      style={{ animationDelay: `${index * 70}ms` }}
+      // The ratio sits on the card, not the media, so the phone swipe row can size the card from it.
+      style={{
+        animationDelay: `${index * 70}ms`,
+        ...(project.mediaRatio ? ({ "--media-ratio": project.mediaRatio } as CSSProperties) : null),
+      }}
     >
       <button
         type="button"
@@ -76,10 +81,7 @@ export function ProjectCard({ project, index, isSelected, onSelect }: ProjectCar
         aria-pressed={isSelected}
         onClick={onSelect}
       >
-        <div
-          className={`project-media${posterReady ? "" : " is-waiting"}`}
-          style={project.mediaRatio ? ({ "--media-ratio": project.mediaRatio } as CSSProperties) : undefined}
-        >
+        <div className={`project-media${posterReady ? "" : " is-waiting"}`}>
           <img
             className="project-poster"
             src={project.poster}

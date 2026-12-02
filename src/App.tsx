@@ -95,10 +95,18 @@ export default function App() {
         flushSync(() => setSelectedProject(null));
         media = current ? cardMedia(current.id) : null;
         if (media) {
-          // Bring the card back into view only if the visitor moved on to one that is off screen.
+          // Bring the card back into view only if the visitor moved on to one that is off
+          // screen: above or below, or (in the phone swipe row) off to the side.
           const rect = media.getBoundingClientRect();
-          if (rect.bottom < 0 || rect.top > window.innerHeight) {
-            media.scrollIntoView({ block: "center" });
+          const offVertically = rect.bottom < 0 || rect.top > window.innerHeight;
+          const offSideways = rect.right < 0 || rect.left > window.innerWidth;
+          if (offVertically || offSideways) {
+            // Instant, so the card is in place when the closing morph captures it.
+            media.scrollIntoView({
+              behavior: "instant",
+              block: offVertically ? "center" : "nearest",
+              inline: offSideways ? "start" : "nearest",
+            });
           }
           media.style.viewTransitionName = HERO;
         }
