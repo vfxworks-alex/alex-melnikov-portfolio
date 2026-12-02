@@ -6,6 +6,7 @@ import { ThemeToggle } from "./components/ThemeToggle";
 import { WorkGrid } from "./components/WorkGrid";
 import { projects } from "./data/projects";
 import type { Project } from "./data/projects";
+import { useLinkedScroll } from "./components/useLinkedScroll";
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => { finished: Promise<void> };
@@ -34,6 +35,7 @@ function withViewTransition(update: () => void, before?: () => void, after?: () 
 }
 
 export default function App() {
+  useLinkedScroll(".sidebar", ".work-panel");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [direction, setDirection] = useState(0);
   const selectedRef = useRef<Project | null>(null);
