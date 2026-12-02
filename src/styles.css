@@ -380,11 +380,6 @@ h3 {
   width: 100%;
 }
 
-/* The marquee only runs while it is on screen (useLiveRegions). */
-.client-slab.is-live .client-track {
-  animation-play-state: running;
-}
-
 .client-slab {
   display: grid;
   min-width: 0;
@@ -415,13 +410,23 @@ h3 {
   );
 }
 
+/* LogoMarquee moves the track with a transform; it can also be dragged or swiped. */
 .client-track {
   display: flex;
   width: max-content;
   height: 100%;
   align-items: center;
-  animation: client-marquee var(--motion-duration-client-marquee) linear infinite;
-  animation-play-state: paused;
+  will-change: transform;
+}
+
+.client-slab.is-scrollable {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.client-slab.is-dragging {
+  cursor: grabbing;
 }
 
 .client-grid {
@@ -460,12 +465,6 @@ h3 {
 .client-slab.is-hovering .client-logo {
   --logo-tone: grayscale(calc(1 - var(--mag)));
   opacity: calc(0.4 + var(--mag) * 0.6);
-}
-
-@keyframes client-marquee {
-  to {
-    transform: translateX(-50%);
-  }
 }
 
 .profile-section {
@@ -1901,7 +1900,6 @@ img.avatar-token {
   }
 
   .client-track {
-    animation: none !important;
     transform: none;
   }
 

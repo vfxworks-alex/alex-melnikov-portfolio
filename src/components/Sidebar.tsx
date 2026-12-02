@@ -53,76 +53,150 @@ function Section({ title, children }: SectionProps) {
   );
 }
 
-const MARQUEE_SLOW = 0.22; // playback rate while hovered
+const MARQUEE_SECONDS = 30; // one full loop when left alone
+const MARQUEE_SLOW = 0.22; // speed while hovered
 const MARQUEE_RADIUS = 150; // px of pointer influence
 
+// The logo strip drifts on its own and can be scrolled by hand: drag or swipe it (with a
+// flick that carries on), or scroll sideways with a trackpad or Shift + wheel. On hover it
+// slows down and the logos near the pointer swell, lift and tilt like a dock. The two copies
+// of the list make the loop seamless. Under reduced motion it is a plain scrollable row.
 function LogoMarquee() {
   const slabRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const slab = slabRef.current;
-    if (!slab) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const track = slab?.querySelector<HTMLElement>(".client-track");
+    if (!slab || !track) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     const logos = [...slab.querySelectorAll<HTMLElement>(".client-logo")];
     const mags = logos.map(() => 0);
     const tilts = logos.map(() => 0);
     let pointerX: number | null = null;
     let lastX = 0;
-    let velocity = 0;
+    let tiltVelocity = 0;
     let rate = 1;
+    let offset = 0;
+    let fling = 0; // px per second left over from a drag or a wheel
+    let dragging: { id: number; x: number; t: number; moved: number } | null = null;
+    let visible = false;
     let frame = 0;
+    let last = 0;
 
-    const tick = () => {
-      const track = slab.querySelector<HTMLElement>(".client-track");
-      const animation = track?.getAnimations()[0];
+    const loopWidth = () => track.scrollWidth / 2;
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+      last = now;
+      const width = loopWidth();
       const hovering = pointerX !== null;
-      rate += ((hovering ? MARQUEE_SLOW : 1) - rate) * 0.08;
-      if (animation) animation.playbackRate = rate;
-      velocity *= 0.86;
 
-      let moving = Math.abs(rate - (hovering ? MARQUEE_SLOW : 1)) > 0.005;
-      logos.forEach((logo, i) => {
-        let target = 0;
-        if (pointerX !== null) {
-          const rect = logo.getBoundingClientRect();
-          const t = Math.max(0, 1 - Math.abs(rect.left + rect.width / 2 - pointerX) / MARQUEE_RADIUS);
-          target = t * t * (3 - 2 * t);
-        }
-        mags[i] += (target - mags[i]) * 0.2;
-        tilts[i] += (Math.max(-9, Math.min(9, velocity * 0.9)) * mags[i] - tilts[i]) * 0.2;
-        if (Math.abs(target - mags[i]) > 0.002 || Math.abs(tilts[i]) > 0.05) moving = true;
-        logo.style.setProperty("--mag", mags[i].toFixed(3));
-        logo.style.setProperty("--tilt", tilts[i].toFixed(2));
-      });
+      rate += ((dragging ? 0 : hovering ? MARQUEE_SLOW : 1) - rate) * 0.08;
+      if (!dragging) {
+        offset += (width / MARQUEE_SECONDS) * rate * dt + fling * dt;
+        fling *= Math.pow(0.04, dt); // the flick dies out in about a second
+      }
+      if (width > 0) offset = ((offset % width) + width) % width;
+      track.style.transform = `translate3d(${-offset}px, 0, 0)`;
 
-      frame = moving || hovering ? requestAnimationFrame(tick) : 0;
+      tiltVelocity *= 0.86;
+      if (canHover) {
+        logos.forEach((logo, i) => {
+          let target = 0;
+          if (pointerX !== null && !dragging) {
+            const rect = logo.getBoundingClientRect();
+            const t = Math.max(0, 1 - Math.abs(rect.left + rect.width / 2 - pointerX) / MARQUEE_RADIUS);
+            target = t * t * (3 - 2 * t);
+          }
+          mags[i] += (target - mags[i]) * 0.2;
+          tilts[i] += (Math.max(-9, Math.min(9, tiltVelocity * 0.9)) * mags[i] - tilts[i]) * 0.2;
+          logo.style.setProperty("--mag", mags[i].toFixed(3));
+          logo.style.setProperty("--tilt", tilts[i].toFixed(2));
+        });
+      }
+
+      frame = visible ? requestAnimationFrame(tick) : 0;
     };
-    const kick = () => {
-      if (!frame) frame = requestAnimationFrame(tick);
+    const start = () => {
+      if (!frame && visible) {
+        last = 0;
+        frame = requestAnimationFrame(tick);
+      }
     };
 
     const onMove = (event: PointerEvent) => {
-      if (pointerX === null) lastX = event.clientX;
-      velocity += event.clientX - lastX;
-      lastX = event.clientX;
-      pointerX = event.clientX;
-      slab.classList.add("is-hovering");
-      kick();
+      if (dragging && event.pointerId === dragging.id) {
+        const dx = event.clientX - dragging.x;
+        const t = event.timeStamp;
+        offset -= dx;
+        dragging.moved += Math.abs(dx);
+        fling = (-dx / Math.max(1, t - dragging.t)) * 1000 * 0.6 + fling * 0.4;
+        dragging.x = event.clientX;
+        dragging.t = t;
+      }
+      if (event.pointerType === "mouse") {
+        if (pointerX === null) lastX = event.clientX;
+        tiltVelocity += event.clientX - lastX;
+        lastX = event.clientX;
+        pointerX = event.clientX;
+        slab.classList.add("is-hovering");
+      }
+      start();
     };
-    const onLeave = () => {
+    const onDown = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      dragging = { id: event.pointerId, x: event.clientX, t: event.timeStamp, moved: 0 };
+      fling = 0;
+      slab.setPointerCapture(event.pointerId);
+      slab.classList.add("is-dragging");
+      start();
+    };
+    const onUp = (event: PointerEvent) => {
+      if (!dragging || event.pointerId !== dragging.id) return;
+      if (event.timeStamp - dragging.t > 80) fling = 0; // held still before letting go
+      dragging = null;
+      slab.classList.remove("is-dragging");
+    };
+    const onLeave = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
       pointerX = null;
       slab.classList.remove("is-hovering");
-      kick();
+    };
+    // Sideways scrolling only, so the page keeps its normal vertical wheel.
+    const onWheel = (event: WheelEvent) => {
+      const dx = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.shiftKey ? event.deltaY : 0;
+      if (!dx) return;
+      event.preventDefault();
+      offset += dx;
+      fling = dx * 6;
+      start();
     };
 
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) start();
+    });
+    observer.observe(slab);
+
+    slab.addEventListener("pointerdown", onDown);
     slab.addEventListener("pointermove", onMove);
+    slab.addEventListener("pointerup", onUp);
+    slab.addEventListener("pointercancel", onUp);
     slab.addEventListener("pointerleave", onLeave);
+    slab.addEventListener("wheel", onWheel, { passive: false });
+    slab.classList.add("is-scrollable");
     return () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
+      slab.removeEventListener("pointerdown", onDown);
       slab.removeEventListener("pointermove", onMove);
+      slab.removeEventListener("pointerup", onUp);
+      slab.removeEventListener("pointercancel", onUp);
       slab.removeEventListener("pointerleave", onLeave);
+      slab.removeEventListener("wheel", onWheel);
+      slab.classList.remove("is-scrollable");
     };
   }, []);
 
@@ -146,6 +220,7 @@ function LogoMarquee() {
                   width={client.width}
                   height={client.height}
                   decoding="async"
+                  draggable={false}
                   key={client.name}
                 />
               ))}
