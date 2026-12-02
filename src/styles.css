@@ -1990,7 +1990,7 @@ img.avatar-token {
    A solid top bar holds the project rail and the close button; the page scrolls beneath
    it. Close and the side arrows share one round control style. */
 .project-overlay {
-  --bar-height: 7.25rem;
+  --bar-height: 4.25rem;
   --dir: 0;
 
   position: fixed;
@@ -2045,7 +2045,7 @@ img.avatar-token {
   display: flex;
   height: 100%;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0 3rem;
@@ -2081,7 +2081,7 @@ img.avatar-token {
   --progress: 0;
 
   /* Like a dock, a card near the pointer grows in place and its neighbours make room. */
-  --rail-card-width: 8.5rem;
+  --rail-card-width: 4.75rem;
 
   position: relative;
   flex: 0 0 auto;
@@ -2099,7 +2099,7 @@ img.avatar-token {
   inset: 0;
   display: block;
   overflow: hidden;
-  border-radius: var(--radius-thumbnail);
+  border-radius: 0.5rem;
   background: var(--color-surface-subtle);
   box-shadow: 0 calc(2px + var(--mag) * 10px) calc(6px + var(--mag) * 20px)
     rgba(0, 0, 0, calc(0.05 + var(--mag) * 0.14));
@@ -2118,7 +2118,9 @@ img.avatar-token {
   user-select: none;
 }
 
+/* Cards are too small for a caption; the side arrows and the page title name the work. */
 .rail-card__title {
+  display: none;
   position: absolute;
   right: 0;
   bottom: 0;
@@ -2233,7 +2235,6 @@ img.avatar-token {
   transform: translateY(-50%) scale(0.94);
 }
 
-.project-overlay__close:focus-visible,
 /* Next and previous peek at their project on hover. */
 .nav-peek {
   position: absolute;
@@ -2560,7 +2561,7 @@ img.avatar-token {
 
 @media (max-width: 780px) {
   .project-overlay {
-    --bar-height: 5.25rem;
+    --bar-height: 3.75rem;
   }
 
   .project-overlay__content {
@@ -2577,7 +2578,7 @@ img.avatar-token {
   }
 
   .rail-card {
-    --rail-card-width: 6rem;
+    --rail-card-width: 4.25rem;
   }
 
   .project-rail__track {
