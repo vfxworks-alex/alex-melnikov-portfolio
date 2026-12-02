@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 // pixels scatter outward in a wave from the pointer and float there, then fly back and
 // reassemble when the pointer leaves. Mouse only; skipped under reduced motion.
 
-const GRID = 24; // pixels across the photo
-const PAD = 40; // room around the photo for the scatter
+const CELL = 3; // px per mosaic pixel
+const PAD = 32; // room around the photo for the scatter
 
 type Cell = {
   color: string;
@@ -36,6 +36,7 @@ export function PixelAvatar({ src, alt }: { src: string; alt: string }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let cells: Cell[] = [];
+    let GRID = 16; // pixels across the photo, set from its size
     let size = 0;
     let cell = 0;
     let frame = 0;
@@ -45,6 +46,7 @@ export function PixelAvatar({ src, alt }: { src: string; alt: string }) {
     const build = () => {
       size = wrap.getBoundingClientRect().width;
       if (!size || !img.complete || !img.naturalWidth) return false;
+      GRID = Math.max(8, Math.round(size / CELL));
       cell = size / GRID;
 
       const probe = document.createElement("canvas");
@@ -150,8 +152,8 @@ export function PixelAvatar({ src, alt }: { src: string; alt: string }) {
         const ay = c.hy - py;
         const a = Math.hypot(ax, ay) || 1;
         const near = Math.max(0, 1 - a / size);
-        const push = 2 + Math.random() * 6;
-        const kick = near * near * (10 + Math.random() * 14);
+        const push = 1.5 + Math.random() * 4;
+        const kick = near * near * (7 + Math.random() * 10);
         c.tx = c.hx + (dx / d) * push + (ax / a) * kick + (Math.random() - 0.5) * 3;
         c.ty = c.hy + (dy / d) * push + (ay / a) * kick + (Math.random() - 0.5) * 3 + 2;
         // The wave starts where the pointer came in.
