@@ -17,6 +17,7 @@ import { ContactIcon } from "./ContactIcon";
 import { ScrambleText } from "./ScrambleText";
 import { ServiceIcon } from "./ServiceIcon";
 import { TokenActivity } from "./TokenActivity";
+import { useLiveRegions } from "./useLiveRegions";
 import { useReveal } from "./useReveal";
 
 // Index for staggered reveals (see [data-reveal="list"] in styles.css).
@@ -49,7 +50,7 @@ function Section({ title, children }: SectionProps) {
 
 function LogoMarquee() {
   return (
-    <div className="client-slab" role="group" aria-label="Selected client logos">
+    <div className="client-slab" role="group" aria-label="Selected client logos" data-live>
       <div className="client-marquee">
         <div className="client-track">
           {clientMarqueeCopies.map((isDuplicate) => (
@@ -162,7 +163,7 @@ function Overview() {
       </section>
 
       <Section title="Services">
-        <div className="service-list" data-reveal="list">
+        <div className="service-list" data-reveal="list" data-live>
           {services.map((service, index) => (
             <article key={service.title} style={order(index)}>
               <ServiceIcon name={service.icon} />
@@ -192,16 +193,7 @@ function Overview() {
           data-reveal
           style={{ "--tool": claudeTool.tint } as CSSProperties}
         >
-          <header className="claude-card__head">
-            <span className="tool-icon">
-              <img src={claudeTool.icon} alt="" width="22" height="22" loading="lazy" decoding="async" />
-            </span>
-            <div>
-              <h3>{claudeTool.name}</h3>
-              <p>{claudeTool.note}</p>
-            </div>
-          </header>
-          <TokenActivity />
+          <TokenActivity name={claudeTool.name} note={claudeTool.note} icon={claudeTool.icon} />
         </article>
       </Section>
 
@@ -283,6 +275,7 @@ function Overview() {
 export function Sidebar() {
   const sidebarRef = useRef<HTMLElement | null>(null);
   useReveal(sidebarRef);
+  useLiveRegions(sidebarRef);
 
   const scrollToSidebarTop = () => {
     if (sidebarRef.current) {

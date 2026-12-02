@@ -1,85 +1,88 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import type { Project } from "../data/projects";
+import { thumbFor, type Project } from "../data/projects";
+import { ProjectRail } from "./ProjectRail";
+import { ScrambleText } from "./ScrambleText";
 
 type ProjectOverlayProps = {
   project: Project;
   projects: Project[];
   previousProject: Project;
   nextProject: Project;
-  onSelectProject: (project: Project) => void;
+  direction: number;
+  onSelectProject: (project: Project, direction: number) => void;
   onClose: () => void;
 };
 
-type ProjectMediaProps = {
-  project: Project;
-};
-
-function ProjectMedia({ project }: ProjectMediaProps) {
-  const [displayedProject, setDisplayedProject] = useState(project);
-  const [incomingProject, setIncomingProject] = useState<Project | null>(null);
-
-  useEffect(() => {
-    if (project.id === displayedProject.id) {
-      setIncomingProject(null);
-      return;
-    }
-
-    if (!project.previewVideo) {
-      setDisplayedProject(project);
-      setIncomingProject(null);
-      return;
-    }
-
-    setIncomingProject(project);
-  }, [displayedProject.id, project]);
-
-  const handleIncomingReady = (readyProject: Project) => {
-    if (readyProject.id !== project.id) {
-      return;
-    }
-
-    setDisplayedProject(readyProject);
-    setIncomingProject(null);
-  };
-
-  const mediaProjects =
-    incomingProject && incomingProject.id !== displayedProject.id
-      ? [displayedProject, incomingProject]
-      : [displayedProject];
+// The player switches instantly: the poster shows at once under a loading skeleton and the
+// video fades in when it starts playing. Each project mounts its own player (keyed by id),
+// so the previous download stops as soon as the visitor moves on.
+function ProjectMedia({ project, entering }: { project: Project; entering: boolean }) {
+  const [ready, setReady] = useState(false);
+  const [buffering, setBuffering] = useState(false);
+  const aspect = project.videoAspect ?? "wide";
+  const state = ready ? (buffering ? " is-ready is-buffering" : " is-ready") : " is-loading";
 
   return (
     <div
-      className={`project-still${displayedProject.videoAspect ? ` project-still--${displayedProject.videoAspect}-video` : ""}`}
+      className={`project-still project-still--${aspect}-video${state}${entering ? " project-still--enter" : ""}`}
+      aria-busy={!ready || buffering}
     >
-      {mediaProjects.map((mediaProject) => {
-        const isVisible = mediaProject.id === displayedProject.id;
-
-        return mediaProject.previewVideo ? (
-          <video
-            className={isVisible ? undefined : "project-still__incoming-media"}
-            autoPlay
-            muted
-            playsInline
-            loop
-            controls={isVisible}
-            preload="auto"
-            src={mediaProject.fullVideo ?? mediaProject.previewVideo}
-            aria-label={isVisible ? `${mediaProject.title} full video` : undefined}
-            aria-hidden={isVisible ? undefined : true}
-            tabIndex={isVisible ? undefined : -1}
-            onLoadedData={isVisible ? undefined : () => handleIncomingReady(mediaProject)}
-            key={mediaProject.id}
-          />
-        ) : (
-          <img
-            src={mediaProject.poster}
-            alt={`${mediaProject.title} still frame`}
-            key={mediaProject.id}
-          />
-        );
-      })}
+      <img className="project-still__poster" src={project.poster} alt="" decoding="async" />
+      {project.previewVideo ? (
+        <video
+          autoPlay
+          muted
+          playsInline
+          loop
+          controls
+          preload="auto"
+          poster={project.poster}
+          src={project.fullVideo ?? project.previewVideo}
+          aria-label={`${project.title} full video`}
+          onCanPlay={() => setReady(true)}
+          onPlaying={() => {
+            setReady(true);
+            setBuffering(false);
+          }}
+          onWaiting={() => setBuffering(true)}
+        />
+      ) : null}
+      <span className="ball-loader" aria-hidden="true">
+        <span className="ball-loader__ball" />
+        <span className="ball-loader__shadow" />
+      </span>
+      <span className="visually-hidden" aria-live="polite">
+        {ready && !buffering ? "" : "Loading video"}
+      </span>
     </div>
+  );
+}
+
+function NavButton({
+  side,
+  project,
+  onClick,
+}: {
+  side: "previous" | "next";
+  project: Project;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      className={`project-overlay__nav project-overlay__nav--${side}`}
+      type="button"
+      aria-label={`${side === "previous" ? "Previous" : "Next"} project: ${project.title}`}
+      onClick={onClick}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={side === "previous" ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"} />
+      </svg>
+      <span className="nav-peek" aria-hidden="true">
+        <img src={thumbFor(project)} alt="" width="160" height="100" decoding="async" />
+        <span>{project.title}</span>
+      </span>
+    </button>
   );
 }
 
@@ -88,14 +91,17 @@ export function ProjectOverlay({
   projects,
   previousProject,
   nextProject,
+  direction,
   onSelectProject,
   onClose,
 }: ProjectOverlayProps) {
   const titleId = useId();
   const descriptionId = useId();
+  const overlayRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const thumbnailRailRef = useRef<HTMLDivElement>(null);
+  const openedWith = useRef(project.id);
+  const hasSwitched = project.id !== openedWith.current;
 
   useEffect(() => {
     const previousBodyOverflow = document.body.style.overflow;
@@ -112,13 +118,13 @@ export function ProjectOverlay({
     document.body.style.overflow = "hidden";
     document.documentElement.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
-    closeButtonRef.current?.focus();
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     return () => {
       document.body.style.overflow = previousBodyOverflow;
       document.documentElement.style.overflow = previousDocumentOverflow;
       window.removeEventListener("keydown", handleKeyDown);
-      previouslyFocusedElement?.focus();
+      previouslyFocusedElement?.focus({ preventScroll: true });
     };
   }, [onClose]);
 
@@ -130,12 +136,12 @@ export function ProjectOverlay({
 
       if (event.key === "ArrowLeft") {
         event.preventDefault();
-        onSelectProject(previousProject);
+        onSelectProject(previousProject, -1);
       }
 
       if (event.key === "ArrowRight") {
         event.preventDefault();
-        onSelectProject(nextProject);
+        onSelectProject(nextProject, 1);
       }
     };
 
@@ -146,20 +152,6 @@ export function ProjectOverlay({
 
   useEffect(() => {
     scrollerRef.current?.scrollTo({ top: 0, behavior: "auto" });
-
-    const thumbnailRail = thumbnailRailRef.current;
-    const activeThumbnail = thumbnailRail?.querySelector<HTMLElement>('[aria-current="true"]');
-
-    if (thumbnailRail && activeThumbnail) {
-      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const centeredScrollPosition =
-        activeThumbnail.offsetLeft - (thumbnailRail.clientWidth - activeThumbnail.clientWidth) / 2;
-
-      thumbnailRail.scrollTo({
-        left: centeredScrollPosition,
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-      });
-    }
   }, [project.id]);
 
   return createPortal(
@@ -169,93 +161,60 @@ export function ProjectOverlay({
       aria-modal="true"
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
+      ref={overlayRef}
+      style={{ "--dir": direction } as CSSProperties}
     >
-      <button
-        className="project-overlay__close"
-        type="button"
-        aria-label="Close project"
-        onClick={onClose}
-        ref={closeButtonRef}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M5 5 19 19M19 5 5 19" />
-        </svg>
-      </button>
+      <header className="project-overlay__bar">
+        <ProjectRail
+          projects={projects}
+          activeProject={project}
+          overlayRef={overlayRef}
+          onSelectProject={onSelectProject}
+        />
+        <button
+          className="project-overlay__close"
+          type="button"
+          aria-label="Close project"
+          onClick={onClose}
+          ref={closeButtonRef}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5 19 19M19 5 5 19" />
+          </svg>
+        </button>
+      </header>
 
-      <nav className="project-overlay__thumbnail-nav" aria-label="Project thumbnails">
-        <div className="project-overlay__thumbnail-rail" ref={thumbnailRailRef}>
-          {projects.map((thumbnailProject) => {
-            const isActive = thumbnailProject.id === project.id;
-
-            return (
-              <button
-                className="project-overlay__thumbnail"
-                type="button"
-                aria-label={`Open project: ${thumbnailProject.title}`}
-                aria-current={isActive ? "true" : undefined}
-                title={thumbnailProject.title}
-                onClick={() => onSelectProject(thumbnailProject)}
-                key={thumbnailProject.id}
-              >
-                <img
-                  src={thumbnailProject.poster}
-                  alt=""
-                  draggable="false"
-                  width="160"
-                  height="90"
-                />
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      <button
-        className="project-overlay__nav project-overlay__nav--previous"
-        type="button"
-        aria-label={`Previous project: ${previousProject.title}`}
-        onClick={() => onSelectProject(previousProject)}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m15 5-7 7 7 7" />
-        </svg>
-      </button>
-
-      <button
-        className="project-overlay__nav project-overlay__nav--next"
-        type="button"
-        aria-label={`Next project: ${nextProject.title}`}
-        onClick={() => onSelectProject(nextProject)}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m9 5 7 7-7 7" />
-        </svg>
-      </button>
+      <NavButton side="previous" project={previousProject} onClick={() => onSelectProject(previousProject, -1)} />
+      <NavButton side="next" project={nextProject} onClick={() => onSelectProject(nextProject, 1)} />
 
       <div className="project-overlay__scroller" ref={scrollerRef}>
         <article className="project-overlay__content">
-          <ProjectMedia project={project} />
+          <ProjectMedia project={project} entering={hasSwitched} key={project.id} />
 
-          <header className="project-overlay__header">
-            <p className="eyebrow">{project.category}</p>
-            <h2 id={titleId}>{project.title}</h2>
-            <p className="project-lede" id={descriptionId}>
-              {project.description}
-            </p>
+          <div className="project-overlay__text" key={`text-${project.id}`}>
+            <header className="project-overlay__header">
+              <p className="eyebrow">{project.category}</p>
+              <h2 id={titleId}>
+                <ScrambleText text={project.title} charMs={18} delay={hasSwitched ? 60 : 280} wrap />
+              </h2>
+              <p className="project-lede" id={descriptionId}>
+                {project.description}
+              </p>
 
-            <dl className="project-meta">
-              <div>
-                <dt>Role</dt>
-                <dd>{project.role}</dd>
-              </div>
-              <div>
-                <dt>Tools</dt>
-                <dd>{project.tools.join(", ")}</dd>
-              </div>
-            </dl>
-          </header>
+              <dl className="project-meta">
+                <div>
+                  <dt>Role</dt>
+                  <dd>{project.role}</dd>
+                </div>
+                <div>
+                  <dt>Tools</dt>
+                  <dd>{project.tools.join(", ")}</dd>
+                </div>
+              </dl>
+            </header>
 
-          {project.credit ? <p className="project-credit">{project.credit}</p> : null}
+            {project.credit ? <p className="project-credit">{project.credit}</p> : null}
+          </div>
         </article>
       </div>
     </div>,

@@ -73,9 +73,6 @@
   --spacing-timeline-entry-gap: 3rem;
   --spacing-testimonial-entry-gap: 3rem;
   --spacing-page-edge: 1.25rem;
-  --spacing-overlay-top: clamp(7.5rem, 9vw, 8rem);
-  --spacing-overlay-thumbnail-gap: 0.625rem;
-  --spacing-overlay-thumbnail-padding-y: 1rem;
   --spacing-work-grid: clamp(0.6rem, 0.9vw, 1rem);
 
   /* Sizing */
@@ -83,7 +80,6 @@
   --size-sidebar-content-max: 30rem;
   --size-service-icon: 1.75rem;
   --size-client-logo: 2.5rem;
-  --size-overlay-thumbnail: clamp(2.75rem, 3.25vw, 3.25rem);
   --border-action-shine: 0.125rem;
 
   /* Radius */
@@ -91,8 +87,6 @@
   --radius-thumbnail: 0.75rem;
 
   /* Opacity */
-  --opacity-thumbnail-rest: 1;
-  --opacity-thumbnail-hover: 1;
 
   /* Motion */
   --motion-duration-action-shine: 5s;

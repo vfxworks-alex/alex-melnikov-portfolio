@@ -8,7 +8,6 @@ import { useMemo } from "react";
 
 const WEEKS = 26;
 const DAY_MS = 86_400_000;
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function hash(n: number) {
   let x = (n ^ 0x9e3779b9) >>> 0;
@@ -31,7 +30,7 @@ function tokensFor(day: number, index: number, total: number) {
   const spike = hash(day * 7 + 3) > 0.92 ? 2.4 : 1;
   const base = weekend ? 0.35 : 1;
 
-  return Math.round((1.5 + r * 9) * base * trend * spike * 1_000_000);
+  return Math.round((1.5 + r * 9) * base * trend * spike * 30_000_000);
 }
 
 function formatTokens(value: number) {
@@ -80,19 +79,10 @@ function buildActivity() {
   const q = (p: number) => active[Math.min(active.length - 1, Math.floor(p * active.length))];
   const steps = [q(0.25), q(0.5), q(0.8)];
 
-  let streak = 0;
-  let longestStreak = 0;
-  const byWeekday = new Array(7).fill(0);
-
   cells.forEach((cell) => {
-    if (!cell) {
-      return;
+    if (cell) {
+      cell.level = cell.tokens === 0 ? 0 : 1 + steps.filter((step) => cell.tokens > step).length;
     }
-
-    cell.level = cell.tokens === 0 ? 0 : 1 + steps.filter((step) => cell.tokens > step).length;
-    streak = cell.tokens ? streak + 1 : 0;
-    longestStreak = Math.max(longestStreak, streak);
-    byWeekday[new Date(cell.day * DAY_MS).getUTCDay()] += cell.tokens;
   });
 
   const months: { label: string; column: number }[] = [];
@@ -104,34 +94,37 @@ function buildActivity() {
     }
   }
 
-  return {
-    cells,
-    months,
-    totalTokens: values.reduce((sum, value) => sum + value, 0),
-    longestStreak,
-    busiestWeekday: WEEKDAYS[byWeekday.indexOf(Math.max(...byWeekday))],
-  };
+  const monthTokens = cells
+    .filter((cell): cell is Cell => cell !== null && cell.day > today - 30)
+    .reduce((sum, cell) => sum + cell.tokens, 0);
+
+  return { cells, months, monthTokens };
 }
 
-export function TokenActivity() {
+type TokenActivityProps = {
+  name: string;
+  note: string;
+  icon: string;
+};
+
+export function TokenActivity({ name, note, icon }: TokenActivityProps) {
   const activity = useMemo(buildActivity, []);
 
   return (
     <div className="token-activity">
-      <dl className="token-activity__stats">
-        <div>
-          <dt>Tokens</dt>
-          <dd>{formatTokens(activity.totalTokens)}</dd>
+      <header className="claude-card__head">
+        <span className="tool-icon">
+          <img src={icon} alt="" width="22" height="22" loading="lazy" decoding="async" />
+        </span>
+        <div className="claude-card__name">
+          <h3>{name}</h3>
+          <p>{note}</p>
         </div>
-        <div>
-          <dt>Longest streak</dt>
-          <dd>{activity.longestStreak} days</dd>
-        </div>
-        <div>
-          <dt>Busiest day</dt>
-          <dd>{activity.busiestWeekday}</dd>
-        </div>
-      </dl>
+        <p className="claude-card__total">
+          <strong>{formatTokens(activity.monthTokens)}</strong>
+          <span>tokens, last 30 days</span>
+        </p>
+      </header>
 
       <div className="token-activity__graph">
         <div className="token-activity__months" aria-hidden="true">
@@ -144,7 +137,7 @@ export function TokenActivity() {
         <div
           className="token-activity__grid"
           role="img"
-          aria-label={`Claude token activity over the last ${WEEKS} weeks: ${formatTokens(activity.totalTokens)} tokens in total`}
+          aria-label={`Claude token activity over the last ${WEEKS} weeks`}
         >
           {activity.cells.map((cell, index) =>
             cell ? (
@@ -159,17 +152,6 @@ export function TokenActivity() {
             ),
           )}
         </div>
-      </div>
-
-      <div className="token-activity__footer">
-        <span>Last {WEEKS} weeks</span>
-        <span className="token-activity__legend" aria-hidden="true">
-          Less
-          {[0, 1, 2, 3, 4].map((level) => (
-            <span className="token-activity__cell" data-level={level} key={level} />
-          ))}
-          More
-        </span>
       </div>
     </div>
   );

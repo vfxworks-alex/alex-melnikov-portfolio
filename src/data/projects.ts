@@ -303,3 +303,6 @@ const baseProjects: Project[] = [
 ];
 
 export const projects: Project[] = [...baseProjects, ...moreProjects];
+
+// Small 16:10 crop of the poster for the project rail in the viewer.
+export const thumbFor = (project: Project) => `/media/posters/thumbs/${project.id}.webp`;

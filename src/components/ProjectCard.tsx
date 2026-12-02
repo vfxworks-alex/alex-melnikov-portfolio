@@ -56,6 +56,7 @@ export function ProjectCard({ project, index, isSelected, onSelect }: ProjectCar
   return (
     <article
       ref={cardRef}
+      data-project-id={project.id}
       className={`project-card project-card--size-${project.size} project-card--aspect-${project.videoAspect ?? "square"}${project.tabletLate ? " project-card--tablet-late" : ""}${isSelected ? " is-selected" : ""}`}
       style={{ animationDelay: `${index * 70}ms` }}
     >

@@ -79,7 +79,7 @@ export const claudeTool = {
   name: "Claude",
   icon: "/media/icons/software/claude.svg",
   tint: "#d97757",
-  note: "AI pair for code, scripts and creative experiments",
+  note: "AI pair for code and experiments",
 };
 
 export const stackDescription =
