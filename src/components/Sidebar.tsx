@@ -1,8 +1,10 @@
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   clients,
   contactIntro,
   contacts,
+  email,
+  emailHref,
   experience,
   profile,
   claudeTool,
@@ -11,6 +13,7 @@ import {
   stackDescription,
   testimonials,
 } from "../data/profile";
+import { ContactIcon } from "./ContactIcon";
 import { ServiceIcon } from "./ServiceIcon";
 import { TokenActivity } from "./TokenActivity";
 import { useReveal } from "./useReveal";
@@ -70,6 +73,50 @@ function LogoMarquee() {
         </div>
       </div>
     </div>
+  );
+}
+
+// The email row copies the address; the button above opens the mail app.
+function CopyEmailRow() {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = emailHref;
+    }
+  };
+
+  return (
+    <button
+      className={`contact-row${copied ? " is-copied" : ""}`}
+      type="button"
+      onClick={copy}
+      aria-label={`Copy email address ${email}`}
+      title="Copy email address"
+      style={order(0)}
+    >
+      <span className="contact-row__icon">
+        <ContactIcon name="email" />
+      </span>
+      <span className="contact-row__text">
+        <span className="contact-row__label" aria-live="polite">
+          {copied ? "Copied" : "Email"}
+        </span>
+        <span className="contact-row__value">
+          {email.split("@")[0]}@<wbr />
+          {email.split("@")[1]}
+        </span>
+      </span>
+      <ContactIcon name={copied ? "check" : "copy"} className="contact-row__action" />
+    </button>
   );
 }
 
@@ -211,19 +258,31 @@ function Overview() {
         <p className="reachout-copy" data-reveal>
           {contactIntro}
         </p>
-        <div className="contact-list" data-reveal style={order(1)}>
-          {contacts.map((contact) => (
+        <div className="reachout-actions" data-reveal style={order(1)}>
+          <a className="primary-action" href={emailHref}>
+            <ContactIcon name="email" className="primary-action__icon" />
+            Connect via email
+          </a>
+        </div>
+        <div className="contact-list" data-reveal="list">
+          <CopyEmailRow />
+          {contacts.map((contact, index) => (
             <a
+              className="contact-row"
               href={contact.href}
               key={contact.label}
-              target={contact.href.startsWith("http") ? "_blank" : undefined}
-              rel={contact.href.startsWith("http") ? "noreferrer" : undefined}
+              target="_blank"
+              rel="noreferrer"
+              style={order(index + 1)}
             >
-              <span>{contact.label}</span>
-              <strong>{contact.value}</strong>
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M4 12 12 4M6 4h6v6" />
-              </svg>
+              <span className="contact-row__icon">
+                <ContactIcon name={contact.icon} />
+              </span>
+              <span className="contact-row__text">
+                <span className="contact-row__label">{contact.label}</span>
+                <span className="contact-row__value">{contact.value}</span>
+              </span>
+              <ContactIcon name="arrow" className="contact-row__action" />
             </a>
           ))}
         </div>

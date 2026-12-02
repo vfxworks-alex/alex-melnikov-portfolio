@@ -135,15 +135,13 @@ export const testimonials = [
   },
 ];
 
+export const email = "vfxworks.alex@gmail.com";
+export const emailHref = `mailto:${email}?subject=${encodeURIComponent("Project inquiry")}`;
+
 export const contacts = [
-  {
-    label: "Email",
-    value: "vfxworks.alex@gmail.com",
-    href: "mailto:vfxworks.alex@gmail.com",
-  },
-  { label: "X", value: "@vfx_alex_", href: "https://x.com/vfx_alex_" },
-  { label: "Telegram", value: "@AlexMlnkv", href: "https://t.me/AlexMlnkv" },
-];
+  { label: "X", value: "@vfx_alex_", href: "https://x.com/vfx_alex_", icon: "x" },
+  { label: "Telegram", value: "@AlexMlnkv", href: "https://t.me/AlexMlnkv", icon: "telegram" },
+] as const;
 
 export const contactIntro =
   "I’ll gladly work on your project as well! Contact me at vfxworks.alex@gmail.com for project inquiries";

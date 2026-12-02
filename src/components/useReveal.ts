@@ -12,25 +12,49 @@ export function useReveal(rootRef: RefObject<HTMLElement | null>) {
       return;
     }
 
-    // On desktop the sidebar scrolls itself; on mobile the page does.
-    const scroller = /auto|scroll/.test(window.getComputedStyle(root).overflowY) ? root : null;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-revealed");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { root: scroller, rootMargin: "0px 0px -6% 0px", threshold: 0.08 },
-    );
+    let observer: IntersectionObserver | undefined;
+    let scroller: Element | null | undefined;
+
+    // On desktop the sidebar scrolls itself. On mobile it is display: contents and the page
+    // scrolls, so the viewport is the root.
+    const findScroller = () => {
+      const styles = window.getComputedStyle(root);
+      return styles.display !== "contents" && /auto|scroll/.test(styles.overflowY) ? root : null;
+    };
+
+    const connect = () => {
+      const next = findScroller();
+
+      if (observer && next === scroller) {
+        return;
+      }
+
+      scroller = next;
+      observer?.disconnect();
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-revealed");
+              observer?.unobserve(entry.target);
+            }
+          });
+        },
+        { root: scroller, rootMargin: "0px 0px -6% 0px", threshold: 0.08 },
+      );
+
+      root.querySelectorAll("[data-reveal]:not(.is-revealed)").forEach((element) => {
+        observer?.observe(element);
+      });
+    };
 
     root.classList.add("reveal-armed");
-    root.querySelectorAll("[data-reveal]:not(.is-revealed)").forEach((element) => {
-      observer.observe(element);
-    });
+    connect();
+    window.addEventListener("resize", connect);
 
-    return () => observer.disconnect();
+    return () => {
+      window.removeEventListener("resize", connect);
+      observer?.disconnect();
+    };
   }, [rootRef]);
 }
