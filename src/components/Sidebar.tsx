@@ -196,7 +196,7 @@ function Overview() {
           data-reveal
           style={{ "--tool": claudeTool.tint } as CSSProperties}
         >
-          <TokenActivity name={claudeTool.name} note={claudeTool.note} icon={claudeTool.icon} />
+          <TokenActivity name={claudeTool.name} icon={claudeTool.icon} />
         </article>
       </Section>
 

@@ -103,11 +103,10 @@ function buildActivity() {
 
 type TokenActivityProps = {
   name: string;
-  note: string;
   icon: string;
 };
 
-export function TokenActivity({ name, note, icon }: TokenActivityProps) {
+export function TokenActivity({ name, icon }: TokenActivityProps) {
   const activity = useMemo(buildActivity, []);
 
   return (
@@ -118,7 +117,6 @@ export function TokenActivity({ name, note, icon }: TokenActivityProps) {
         </span>
         <div className="claude-card__name">
           <h3>{name}</h3>
-          <p>{note}</p>
         </div>
         <p className="claude-card__total">
           <strong>{formatTokens(activity.monthTokens)}</strong>
